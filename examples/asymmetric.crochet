@@ -1,0 +1,15 @@
+part bent spiral
+mr 6
+round inc*6
+round (sc inc)*6
+round (2sc inc)*6
+round 24sc
+round 2sc (sc inc)*4 14sc
+round 2sc (2sc inc)*4 14sc
+round 32sc
+round 32sc
+round 2sc (2sc dec)*4 14sc
+round 2sc (sc dec)*4 14sc
+round 24sc
+round 24sc
+finish

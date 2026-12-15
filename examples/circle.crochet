@@ -1,0 +1,10 @@
+part disk joined
+mr 6
+round 6inc
+round (sc inc)*6
+round (2sc inc)*6
+round (3sc inc)*6
+round (4sc inc)*6
+round (5sc inc)*6
+round (6sc inc)*6
+finish

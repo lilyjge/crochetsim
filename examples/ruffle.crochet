@@ -1,0 +1,11 @@
+# Grow a disk, then put excess length into the outer two courses.
+part ruffle joined
+mr 6
+round 6inc
+round (sc inc)*6
+round (2sc inc)*6
+round (3sc inc)*6
+round (4sc inc)*6
+round (sc inc)*18
+round (2sc inc)*18
+finish

@@ -1,0 +1,77 @@
+# Construction and shell mechanics
+
+## What the model represents
+
+The computational object is an effective sheet at stitch scale. A pattern specifies how much material is added locally and what it connects to. The solver finds one stationary configuration of that discrete sheet. The yarn view is generated afterward. Effective moduli, junction geometry, boundary conditions and initial placement all influence the solution.
+
+The compiler preserves hook order separately from the loops into which a stitch is worked, following the distinction in [Guo et al., Representing Crochet with Stitch Meshes](https://textiles.cs.cmu.edu/publications/2020-crochet-meshes/). Triangulation adds degrees of freedom at top-edge endpoints. The renderer can resolve two individually addressable outputs of an increase, although their mechanical tile has a shared center triangle.
+
+[CrochetPARADE's layout notes](https://raw.githubusercontent.com/stassev/CrochetPARADE/main/docs/node_layout_documentation_v2.html), [Crocheteer](https://github.com/Oloqq/crocheteer) and [Greer and Mould's graph layout](https://diglib.eg.org/items/f96dda09-9180-4777-a11e-774723b7d2c0) describe alternative representations and layout procedures. The shell makes a different trade-off. It requires a consistently oriented sheet but admits explicit strain, hinge moments, loads and grip reactions. A quasi-static solve avoids the time-step, damping and settling choices associated with [XPBD](https://mmacklin.com/xpbd.pdf). It cannot describe transients. The spline paths in [Topology Based Modelling of Crochet Structures](https://doi.org/10.1177/15280837221139250) suggest a higher-resolution direction for visual geometry and later validation.
+
+## From instructions to rest geometry
+
+Each course replaces a frontier of available top edges. A tile takes $m$ consecutive edges and produces $n$. The three supported pairs are $(1,1)$, $(1,2)$ and $(2,1)$. For stitch width $w$ and row height $h$, use local bottom vertices $(iw,0)$ and top vertices $(jw+d,q)$ with
+
+$$
+d=(m-n)w/2,\qquad q=\sqrt{h^2-d^2}.
+$$
+
+Thus shared course segments have length $w$ and both side lengths are $h$. This is a **proposed effective metric**. Increases and decreases are trapezoids, with three triangles meeting the midpoint of the longer side. Ordinary quads use alternating diagonals. The tile angles encode local excess or deficit of material. They need not fit the plane or even match a stress-free global surface. No round radius or target silhouette appears in the energy.
+
+Turned strips reverse the correspondence to the previous course. Joined courses share their first and last vertex. A spiral carries the tip and an extra side across each round marker. Its first new edge begins at the old tip and the new tip connects back to the first vertex of the new frontier. This is one continuous strip without a periodic weld. The foundation fan uses $N$ sectors with sides $h,h,w$ and an extra triangular transition with sides $w,w,h$ for spirals. The pole defect is $2\pi-2N\arcsin(w/(2h))$. This explains why a six-stitch fan with equal pitch is locally flat. The transition is an approximation that can perturb nearby curvature.
+
+`cinch` uses a reversed fan and, for spirals, a triangle across the working side. Two final spiral stitches can close with the triangle alone. All cap and transition faces are labeled. A large cinch can induce large strains. There is no force from a literal drawstring. The compiler accepts more programs than the mesh supports, including an isolated chain or very small ring. The shell requires at least three starting stitches on a ring, at least three active edges in a joined round and at least two in a spiral. It rejects collapsed tiles, incompatible metrics, bad winding and nonmanifold incidence. Shaping and rings require $h>w/2$, with $h<2w$ for the spiral transition.
+
+## Potential and gradient
+
+All lengths are in metres, forces in newtons and potentials in joules. The parameter values below are demonstration choices.
+
+| Material argument | Default | Meaning |
+|---|---:|---|
+| `width`, `height` | 0.005 each | Relaxed pitch in m |
+| `course_stiffness`, `wale_stiffness` | 80, 45 | Directional membrane stiffnesses in N/m |
+| `shear_stiffness` | 16 | Engineering shear stiffness in N/m |
+| `bending` | 0.000055 | Effective hinge rigidity in N·m |
+| `density` | 0.35 | Mass per reference area in kg/m² |
+| `seam_stiffness` | 120 | Per-pair midpoint spring stiffness in N/m |
+
+For each triangle, form a $2\times2$ matrix $D_m$ whose columns are its two reference edges. In world space use the corresponding $3\times2$ matrix $D_s=[x_b-x_a,x_c-x_a]$. The deformation gradient, reference area and Green strain are
+
+$$
+F=D_sD_m^{-1},\quad A=|\det D_m|/2,\quad E=(F^TF-I)/2.
+$$
+
+The membrane contribution is
+
+$$
+U_m=\tfrac12 A\left[k_c E_{11}^2+k_w E_{22}^2+k_s(2E_{12})^2\right].
+$$
+
+For the gradient, take the symmetric stress resultant with diagonal entries $k_c E_{11}, k_w E_{22}$ and off-diagonal entry $2k_sE_{12}$. Calling it $S$, the derivative with respect to $D_s$ is $AFS D_m^{-T}$. The two columns accumulate at $b,c$, and their negative sum at $a$. Rigid motions give zero incremental work. There is no fitted Poisson coupling, locking transition, plasticity or intrinsic curl. Green strain gives quartic growth under uniform dilation, while uniform pressure contributes a cubic term.
+
+Green strain alone has bounded cost at collapse. For area ratio $J=\Vert F_1\times F_2\Vert<J_0=0.25$, add $A\max(k_c,k_w)J_0[J-J_0-J_0\log(J/J_0)]$ to the reported stretch energy. This numerical guard is zero with zero slope at activation. Its norm is regularized only at machine scale. It does not guarantee injectivity. Guard activation is a warning and disqualifies affected pressure faces.
+
+Each interior edge gets an initially flat hinge inspired by [Grinspun et al., Discrete Shells](https://multires-1.cms.caltech.edu/pubs/ds.pdf). With signed dihedral $\theta$, reference length $\ell$ and adjacent reference areas $A_1,A_2$, the convention here is
+
+$$
+U_b=\tfrac12 B\frac{3\ell^2}{2(A_1+A_2)}\theta^2 .
+$$
+
+The weight is reference length divided by one third of the sum of opposite heights. The moment is the derivative with respect to angle. Differentiating the angle gives gradients along the incident normals at the opposite vertices. The two edge endpoint gradients follow from force and torque balance. Triangulation and the definition of $B$ matter for calibration.
+
+A sewn pair contributes $\tfrac12 k_{\rm seam}\Vert a-b\Vert^2$ for two edge midpoints. Each endpoint receives half its midpoint force. This permits finite gaps and leaves rotations about a line weakly constrained. The seam supplies no closure for pressure. A piece with explicit closure may have uniform pressure $p$ and potential $-pV$ where $V=\sum x_a\cdot(x_b\times x_c)/6$ for the oriented faces, with a translated origin for numerical conditioning. The derivative with respect to $x_a$ uses $x_b\times x_c/6$, with cyclic permutations for the other two vertices. Gravity uses one third of each face's reference mass per vertex. Applied nodal forces contribute $-f\cdot x$.
+
+## Numerical path and interpretation
+
+1. Construct the reference mesh first. Seed the small ring by distributing its angular mismatch, extend the frontier using local co-normals and interpolated attachment coordinates, and add a small seeded normal tilt. A collinear working-side triangle receives a small tip offset. Straight swatches can start in their zero-energy plane. Relax a moving three-course band, up to 140 L-BFGS-B iterations per course. Earlier vertices are released during the global solve.
+2. For assemblies, relax the individual parts with zero seam stiffness, then align child and parent anchors with a proper rigid fit. For a point or nearly straight seam, use the local course direction and surface normal to initialize rotation and warn about ambiguity. Explicit poses override this placement. Cycles defer unresolved ties to the joint solve.
+3. Optimize free coordinates in units of $w$ and energies in units of $\max(k_c,k_w)w^2$. The analytical gradient is compiled with Numba. Prescribed vertices are eliminated exactly. Loads and seam stiffness ramp through 10%, 40% and 100%. For compressive work on a nearly planar swatch, a small normal perturbation of free vertices helps it leave the unstable flat branch. The perturbation adds no preferred shape to the energy.
+4. Independently check the final residual and area ratios. A sweep of triangle bounding boxes narrows candidate pairs for edge and plane clipping. Pressure requires a closed positive-volume component without self-intersections at initialization and the checked load stages. These are discrete checks. The solver can pass through itself between them.
+
+Convergence establishes approximate first-order stationarity only. It does not establish a unique minimum, stability, calibration or feasibility. Re-run sensitive cases with changed seed, diagonal phase, gauge and attachment order. Flat, nearly singular and strongly folded configurations are especially sensitive. The yarn renderer uses spline templates on the solved stitch frames, with separate insertion paths for decreases. Its paths do not certify continuous yarn topology, contact, thickness or yarn consumption.
+
+## Interoperability
+
+[CrochetBench](https://github.com/Peiyu-Georgia-Li/crochetBench) Task D uses CrochetPARADE programs and compiler checks. Its [paper](https://aclanthology.org/2026.acl-long.604.pdf) describes why a single reference program is insufficient. For future comparisons, keep the original project identifier, dialect version and source. Translate a supplied executable program into typed parts, operations and explicit attachment references. For example `ring` followed by `sc6inc` maps to `mr 6`, and subsequent `sc2inc` and `sc2tog` map to `inc` and `dec` when their input order agrees. Explicit markers, skipped positions, arbitrary jumps, custom stitches or partial courses need separate handling. Do not silently drop them or infer a program from prose. Report unsupported translations separately from native errors and retain upstream verification results separately.
+
+This package includes no upstream interpreter, pattern collection or benchmark evaluator. The [CrochetPARADE manual](https://github.com/stassev/CrochetPARADE/blob/main/Manual.md) distinguishes GPLv3 implementation code from its CC BY-NC-SA manual. CrochetBench labels its dataset CC BY-NC 4.0 and its own code MIT. Check individual sources and permissions before redistributing translated patterns.

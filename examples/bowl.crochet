@@ -1,0 +1,11 @@
+part bowl spiral
+mr 6
+round 6inc
+round (sc inc)*6
+round (2sc inc)*6
+round (5sc inc)*4
+round (6sc inc)*4
+round (7sc inc)*4
+round 36sc
+round 36sc
+finish

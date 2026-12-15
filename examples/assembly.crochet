@@ -1,0 +1,42 @@
+# Rounded transitions between the caps and the waist
+part body spiral
+mr 6
+round inc*6 = 12
+round (sc inc)*6 = 18
+round (2sc inc)*6 = 24
+round (5sc inc)*4 = 28
+round (13sc inc)*2 = 30
+round (14sc inc)*2 = 32
+round 32sc
+round 32sc
+round 32sc
+round (14sc dec)*2 = 30
+round (13sc dec)*2 = 28
+round (5sc dec)*4 = 24
+round (2sc dec)*6 = 18
+round (sc dec)*6 = 12
+round dec*6 = 6
+cinch
+
+part left flat
+chain 2
+row 2inc
+row 4sc
+row 4sc
+row 4sc
+row 4sc
+row 4sc
+finish
+
+part right flat
+chain 2
+row 2inc
+row 4sc
+row 4sc
+row 4sc
+row 4sc
+row 4sc
+finish
+
+sew left[7,1..4] to body[3,3..6]
+sew right[7,1..4] to body[3,12..15]

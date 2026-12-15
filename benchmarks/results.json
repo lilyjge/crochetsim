@@ -1,0 +1,220 @@
+{
+  "machine": "macOS-15.7.7-arm64-arm-64bit",
+  "python": "3.12.13",
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "numba": "0.68.1",
+    "llvmlite": "0.50.0",
+    "pillow": "13.0.0"
+  },
+  "repeats": 16,
+  "import_ms": 215.07466700859368,
+  "first_call_ms": {
+    "compile": 0.20558410324156284,
+    "mesh": 1.1761670466512442,
+    "initialization": 844.9227919336408,
+    "solve": 1.9339581485837698,
+    "intersections": 997.0754999667406,
+    "total": 1851.55870905146,
+    "visual_geometry": 0.5032909102737904,
+    "raster": 877.9636251274496,
+    "render": 878.4669160377234,
+    "wall": 2731.027000118047
+  },
+  "resolution": [
+    640,
+    520
+  ],
+  "seed": 0,
+  "cases": [
+    {
+      "stitches": 96,
+      "failures": 0,
+      "iterations": 45,
+      "median_p95_ms": {
+        "compile": [
+          0.125,
+          0.158
+        ],
+        "mesh": [
+          0.898,
+          0.972
+        ],
+        "initialization": [
+          10.534,
+          10.845
+        ],
+        "solve": [
+          1.867,
+          1.93
+        ],
+        "intersections": [
+          0.131,
+          0.143
+        ],
+        "total": [
+          13.739,
+          14.079
+        ],
+        "visual_geometry": [
+          0.257,
+          0.399
+        ],
+        "raster": [
+          41.784,
+          42.541
+        ],
+        "render": [
+          42.051,
+          42.793
+        ],
+        "wall": [
+          55.964,
+          56.78
+        ]
+      }
+    },
+    {
+      "stitches": 510,
+      "failures": 0,
+      "iterations": 166,
+      "median_p95_ms": {
+        "compile": [
+          0.457,
+          0.51
+        ],
+        "mesh": [
+          4.462,
+          4.652
+        ],
+        "initialization": [
+          55.537,
+          56.953
+        ],
+        "solve": [
+          24.457,
+          24.725
+        ],
+        "intersections": [
+          0.65,
+          0.712
+        ],
+        "total": [
+          85.469,
+          87.098
+        ],
+        "visual_geometry": [
+          0.937,
+          1.064
+        ],
+        "raster": [
+          57.742,
+          59.114
+        ],
+        "render": [
+          58.67,
+          60.177
+        ],
+        "wall": [
+          144.597,
+          147.189
+        ]
+      }
+    },
+    {
+      "stitches": 1008,
+      "failures": 0,
+      "iterations": 308,
+      "median_p95_ms": {
+        "compile": [
+          0.887,
+          0.994
+        ],
+        "mesh": [
+          8.734,
+          14.926
+        ],
+        "initialization": [
+          125.368,
+          126.045
+        ],
+        "solve": [
+          75.967,
+          76.509
+        ],
+        "intersections": [
+          1.383,
+          1.718
+        ],
+        "total": [
+          212.304,
+          218.867
+        ],
+        "visual_geometry": [
+          1.842,
+          2.047
+        ],
+        "raster": [
+          64.348,
+          64.834
+        ],
+        "render": [
+          66.16,
+          66.928
+        ],
+        "wall": [
+          279.232,
+          286.729
+        ]
+      }
+    },
+    {
+      "stitches": 3042,
+      "failures": 0,
+      "iterations": 602,
+      "median_p95_ms": {
+        "compile": [
+          2.695,
+          7.648
+        ],
+        "mesh": [
+          26.173,
+          44.876
+        ],
+        "initialization": [
+          444.772,
+          473.712
+        ],
+        "solve": [
+          421.704,
+          454.118
+        ],
+        "intersections": [
+          4.856,
+          5.055
+        ],
+        "total": [
+          902.992,
+          957.497
+        ],
+        "visual_geometry": [
+          5.495,
+          6.24
+        ],
+        "raster": [
+          83.401,
+          90.711
+        ],
+        "render": [
+          88.864,
+          96.855
+        ],
+        "wall": [
+          993.659,
+          1053.581
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "22": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "15b544aea4628239318a4f650c274b26d6c4c34fd1c29def90b8d54e59c9651b",
+      "stitches": 1938,
+      "converged": false,
+      "residual_N": 1.2097351339539957e-05,
+      "intersections": 573
+    },
+    "revised": {
+      "translation_sha256": "3c695d9712050ddfcafd03b8f4bce22b5c9aa4ef4a45c3647294532e492feb3f",
+      "stitches": 2004,
+      "converged": false,
+      "residual_N": 0.00023792172630594864,
+      "intersections": 595
+    }
+  },
+  "98": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "flatness_ratio": 0.7247113964016255,
+      "translation_sha256": "9a73f2c80c8c130881e2abafa11b68e20d835f701b6fc132c65facc24c23aff3",
+      "stitches": 180,
+      "converged": true,
+      "residual_N": 1.4370472564143375e-06,
+      "intersections": 0
+    },
+    "revised": {
+      "flatness_ratio": 0.10449937594820868,
+      "translation_sha256": "bb2c7caa7ff4b921cc2ce809385aecd1afc297970870cebc93f7855a57ab4932",
+      "stitches": 180,
+      "converged": true,
+      "residual_N": 1.8480273711757333e-06,
+      "intersections": 0
+    }
+  },
+  "121": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "2a0d5cf4b8d7a26a410311ec84be1bfc0c4cbf0e7b8d6c2e54efbfe5ce13127f",
+      "stitches": 1200,
+      "converged": true,
+      "residual_N": 1.4659936019483042e-06,
+      "intersections": 222
+    },
+    "revised": {
+      "translation_sha256": "d769fac40715f68c7d15c16a64b1382cd250621b414bd5b11d37163c09c7e0d5",
+      "stitches": 1161,
+      "converged": false,
+      "residual_N": 6.999973411241089e-06,
+      "intersections": 131
+    }
+  },
+  "143": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "2432007280549c27927570b9d52df91068948e4f248066a0e2f3a95125062daf",
+      "stitches": 2966,
+      "converged": false,
+      "residual_N": 0.010076057318041046,
+      "intersections": 1042
+    },
+    "revised": {
+      "translation_sha256": "64917e471b7a89fe7aaf84f32527fe93f716256a011bd459055202fded18194a",
+      "stitches": 2966,
+      "converged": false,
+      "residual_N": 0.00031364243615897985,
+      "intersections": 224
+    }
+  },
+  "239": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "flatness_ratio": 0.7223092651876846,
+      "translation_sha256": "f5619b652413b6b7226bc9777f50137a5818b9c6a58375019b174792209f4193",
+      "stitches": 132,
+      "converged": true,
+      "residual_N": 1.9906770329286886e-06,
+      "intersections": 34
+    },
+    "revised": {
+      "flatness_ratio": 0.09556247470645277,
+      "translation_sha256": "a7ff87b1a8ffddcdf6c066cf5750f3147e76c92f038d66053d47328b23977c77",
+      "stitches": 132,
+      "converged": true,
+      "residual_N": 1.0266348262138338e-06,
+      "intersections": 48
+    }
+  },
+  "460": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "ab483fca0377607b3f4cc283377302d9114aa349d008abe8292da8d5df93542e",
+      "stitches": 974,
+      "converged": false,
+      "residual_N": 0.00039805559050902495,
+      "intersections": 332
+    },
+    "revised": {
+      "translation_sha256": "9b25e2884e262aa2b359168ca9825ae9998ebc164214b1f00cd0e40aafaee9c1",
+      "stitches": 986,
+      "converged": false,
+      "residual_N": 0.00027853314598502363,
+      "intersections": 143
+    }
+  },
+  "464": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "417fbd769374d8cd7e1e297d7a4e31614768e4f167b0d48f95d39b91f6de471e",
+      "stitches": 3512,
+      "converged": false,
+      "residual_N": 0.057928146789742285,
+      "intersections": 4207
+    },
+    "revised": {
+      "translation_sha256": "1540784c68994eef31c86a8ed291f6b34407cf1278ac6bf9491eb0f5b54045e1",
+      "stitches": 3780,
+      "converged": false,
+      "residual_N": 0.005371920256591142,
+      "intersections": 6123
+    }
+  },
+  "474": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "0ce7ea8aa28d55b7e59469ad8f85595dff831c290d8f25b9bcc1fd0050429779",
+      "stitches": 6784,
+      "converged": false,
+      "residual_N": 0.01385335732411009,
+      "intersections": 1487
+    },
+    "revised": {
+      "translation_sha256": "3e0817b48307bfb49d4882b0f04803444b2a6d5e2c98cd3f78dcb94abaeadf71",
+      "stitches": 6812,
+      "converged": false,
+      "residual_N": 0.03529311089142073,
+      "intersections": 1860
+    }
+  },
+  "695": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "b665e571dcd69756e6a9c21963df260d9d111db98a9be9894c8c14237b699760",
+      "stitches": 3115,
+      "converged": true,
+      "residual_N": 1.9878672016904013e-06,
+      "intersections": 60
+    },
+    "revised": {
+      "translation_sha256": "7b336000a785cc34b0bb69a6dc5bc54203ab907e6e1e181e63a905dd9d132cfb",
+      "stitches": 3138,
+      "converged": false,
+      "residual_N": 5.0142597414018946e-05,
+      "intersections": 127
+    }
+  },
+  "730": {
+    "pattern.txt": "verified",
+    "input.jpg": "verified",
+    "original": {
+      "translation_sha256": "ac8f484d87d841b3c0cdf161c9877960e246ecac40894424f2964c373fa08ab4",
+      "stitches": 2334,
+      "converged": true,
+      "residual_N": 1.7011486123301271e-06,
+      "intersections": 0
+    },
+    "revised": {
+      "translation_sha256": "83674137703c7799b8a5dfb89735af8288307451c782fb1bcf5224a81c6a8534",
+      "stitches": 2334,
+      "converged": true,
+      "residual_N": 1.8270342219953357e-06,
+      "intersections": 0
+    }
+  }
+}

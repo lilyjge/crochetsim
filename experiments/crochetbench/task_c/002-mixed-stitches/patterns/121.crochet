@@ -1,0 +1,154 @@
+# One continuous 68-row wall with an internal seam. Base join uses seam springs. Edging and cuff fold omitted.
+part base flat
+chain 24
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+finish
+part wall flat
+chain 13
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+finish
+tie wall[69,1..13] to wall[1,1..13]
+sew wall[2,1] to base[1,1]
+sew wall[3,13] to base[1,2]
+sew wall[4,1] to base[1,3]
+sew wall[5,13] to base[1,4]
+sew wall[6,1] to base[1,5]
+sew wall[7,13] to base[1,6]
+sew wall[8,1] to base[1,7]
+sew wall[9,13] to base[1,8]
+sew wall[10,1] to base[1,9]
+sew wall[11,13] to base[1,10]
+sew wall[12,1] to base[1,11]
+sew wall[13,13] to base[1,12]
+sew wall[14,1] to base[1,13]
+sew wall[15,13] to base[1,14]
+sew wall[16,1] to base[1,15]
+sew wall[17,13] to base[1,16]
+sew wall[18,1] to base[1,17]
+sew wall[19,13] to base[1,18]
+sew wall[20,1] to base[1,19]
+sew wall[21,13] to base[1,20]
+sew wall[22,1] to base[1,21]
+sew wall[23,13] to base[1,22]
+sew wall[24,1] to base[1,23]
+sew wall[25,13] to base[1,24]
+sew wall[26,1] to base[2,1]
+sew wall[27,13] to base[3,24]
+sew wall[28,1] to base[4,1]
+sew wall[29,13] to base[5,24]
+sew wall[30,1] to base[6,1]
+sew wall[31,13] to base[7,24]
+sew wall[32,1] to base[8,1]
+sew wall[33,13] to base[9,24]
+sew wall[34,1] to base[10,1]
+sew wall[35,13] to base[11,24]
+sew wall[36,1] to base[11,24]
+sew wall[37,13] to base[11,23]
+sew wall[38,1] to base[11,22]
+sew wall[39,13] to base[11,21]
+sew wall[40,1] to base[11,20]
+sew wall[41,13] to base[11,19]
+sew wall[42,1] to base[11,18]
+sew wall[43,13] to base[11,17]
+sew wall[44,1] to base[11,16]
+sew wall[45,13] to base[11,15]
+sew wall[46,1] to base[11,14]
+sew wall[47,13] to base[11,13]
+sew wall[48,1] to base[11,12]
+sew wall[49,13] to base[11,11]
+sew wall[50,1] to base[11,10]
+sew wall[51,13] to base[11,9]
+sew wall[52,1] to base[11,8]
+sew wall[53,13] to base[11,7]
+sew wall[54,1] to base[11,6]
+sew wall[55,13] to base[11,5]
+sew wall[56,1] to base[11,4]
+sew wall[57,13] to base[11,3]
+sew wall[58,1] to base[11,2]
+sew wall[59,13] to base[11,1]
+sew wall[60,1] to base[11,1]
+sew wall[61,13] to base[10,24]
+sew wall[62,1] to base[9,1]
+sew wall[63,13] to base[8,24]
+sew wall[64,1] to base[7,1]
+sew wall[65,13] to base[6,24]
+sew wall[66,1] to base[5,1]
+sew wall[67,13] to base[4,24]
+sew wall[68,1] to base[3,1]
+sew wall[69,13] to base[2,24]

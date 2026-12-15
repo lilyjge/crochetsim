@@ -1,0 +1,42 @@
+# Back-loop turn and native tapestry colors. Each puff and chain space still use two sc. No pot inside.
+part body joined
+mr 6@e35740
+round inc*6@e35740 = 12
+round (1sc@e35740 inc@e35740)*6 = 18
+round (2sc@e35740 inc@e35740)*6 = 24
+round (3sc@e35740 inc@e35740)*6 = 30
+round (4sc@e35740 inc@e35740)*6 = 36
+round (5sc@e35740 inc@e35740)*6 = 42
+round (6sc@e35740 inc@e35740)*6 = 48
+round (7sc@e35740 inc@e35740)*6 = 54
+round (8sc@e35740 inc@e35740)*6 = 60
+round (14sc@e35740 inc@e35740)*4
+round 64sc@e35740 blo
+round 64sc@e35740
+round (2sc@e35740 4sc@39b9cf 2sc@e35740)*8
+round (2sc@e35740 4sc@39b9cf 2sc@e35740)*8
+round (2sc@e35740 4sc@39b9cf 2sc@e35740)*8
+round (2sc@e35740 4sc@39b9cf 2sc@e35740)*8
+round 64sc@e35740
+round (2sc@e35740 4sc@a8dfc8 2sc@e35740)*8
+round (2sc@e35740 4sc@a8dfc8 2sc@e35740)*8
+round (2sc@e35740 4sc@a8dfc8 2sc@e35740)*8
+round (2sc@e35740 4sc@a8dfc8 2sc@e35740)*8
+round (9sc@e35740 inc@e35740)*6 4sc@e35740
+round (3sc@e35740 3sc@ffdf83 4sc@e35740)*7
+round (2sc@e35740 5sc@ffdf83 3sc@e35740)*7
+round (2sc@e35740 2sc@ffdf83 1sc@e35740 2sc@ffdf83 3sc@e35740)*7
+round (2sc@e35740 5sc@ffdf83 3sc@e35740)*7
+round (3sc@e35740 3sc@ffdf83 4sc@e35740)*7
+round (34sc@e35740 inc@e35740)*2
+round 72sc@a8dfc8
+round 72sc@e35740
+round 72sc@39b9cf
+round 72sc@e35740
+round 72sc@39b9cf
+round 72sc@e35740
+round (11sc@e35740 inc@e35740)*6
+round 78sc@e35740
+round 78sc@e35740
+round 78sc@e35740
+finish

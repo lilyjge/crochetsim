@@ -1,0 +1,75 @@
+# Stem turn restored. Two mirrored rows approximate the leaf worked around a chain. The three-sc tip is on one side. Vein, stuffing and central drawstring omitted.
+part body spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+round (2sc inc)*6 = 24
+round (3sc inc)*6 = 30
+round (4sc inc)*6 = 36
+round (5sc inc)*6 = 42
+round (6sc inc)*6 = 48
+round (7sc inc)*6 = 54
+round (8sc inc)*6 = 60
+round (9sc inc)*6 = 66
+round (10sc inc)*6 = 72
+round (11sc inc)*6 = 78
+round (12sc inc)*6 = 84
+round (13sc inc)*6 = 90
+round (14sc inc)*6 = 96
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round 96sc
+round (14sc dec)*6 = 90
+round (13sc dec)*6 = 84
+round (12sc dec)*6 = 78
+round (11sc dec)*6 = 72
+round (10sc dec)*6 = 66
+round (9sc dec)*6 = 60
+round (8sc dec)*6 = 54
+round (7sc dec)*6 = 48
+round (6sc dec)*6 = 42
+round (5sc dec)*6 = 36
+round (4sc dec)*6 = 30
+round (3sc dec)*6 = 24
+round (2sc dec)*6 = 18
+round (1sc dec)*6 = 12
+round dec*6 = 6
+cinch
+part stem spiral
+mr 6
+round (sc inc)*3
+round 9sc blo
+round 9sc
+round 9sc
+round 9sc
+round 9sc
+round (sc dec)*3
+round 6sc
+round 6sc
+round 6sc
+finish
+part leaf flat
+chain 12
+row 3slst sc hdc 2dc 2tr dc hdc inc3
+row sc inc3 9sc 3slst
+finish
+part other flat
+chain 12
+row 3slst sc hdc 2dc 2tr dc hdc sc
+row 9sc 3slst
+finish
+sew other[1,1..12] to leaf[1,1..12]
+sew stem[11,1..6] to body[46,6..1]
+sew leaf[1,12..11] to stem[11,2..3]

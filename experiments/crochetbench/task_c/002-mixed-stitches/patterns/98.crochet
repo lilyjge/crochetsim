@@ -1,0 +1,8 @@
+# All five rounds use dc. Red surface embroidery omitted.
+part body joined
+mr 12dc
+round dc_inc*12 = 24
+round (1dc dc_inc)*12 = 36
+round (2dc dc_inc)*12 = 48
+round (3dc dc_inc)*12 = 60
+finish

@@ -1,0 +1,299 @@
+# Back-loop base turn and slip-stitch rim restored. Strap trim and reinforcement omitted.
+part body spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+round (2sc inc)*6 = 24
+round (3sc inc)*6 = 30
+round (4sc inc)*6 = 36
+round (5sc inc)*6 = 42
+round (6sc inc)*6 = 48
+round (7sc inc)*6 = 54
+round (8sc inc)*6 = 60
+round (9sc inc)*6 = 66
+round 66sc blo
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66sc
+round 66slst
+finish
+part left flat
+chain 3
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+finish
+part right flat
+chain 3
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+row 3sc
+finish
+sew left[2,3] to body[12,66]
+sew left[2,1] to body[12,2]
+sew left[59,3] to body[12,12]
+sew left[59,1] to body[12,14]
+sew left[3,1] to body[13,66]
+sew left[3,3] to body[13,2]
+sew left[58,1] to body[13,12]
+sew left[58,3] to body[13,14]
+sew left[4,3] to body[14,66]
+sew left[4,1] to body[14,2]
+sew left[57,3] to body[14,12]
+sew left[57,1] to body[14,14]
+sew left[5,1] to body[15,66]
+sew left[5,3] to body[15,2]
+sew left[56,1] to body[15,12]
+sew left[56,3] to body[15,14]
+sew left[6,3] to body[16,66]
+sew left[6,1] to body[16,2]
+sew left[55,3] to body[16,12]
+sew left[55,1] to body[16,14]
+sew left[7,1] to body[17,66]
+sew left[7,3] to body[17,2]
+sew left[54,1] to body[17,12]
+sew left[54,3] to body[17,14]
+sew left[8,3] to body[18,66]
+sew left[8,1] to body[18,2]
+sew left[53,3] to body[18,12]
+sew left[53,1] to body[18,14]
+sew left[9,1] to body[19,66]
+sew left[9,3] to body[19,2]
+sew left[52,1] to body[19,12]
+sew left[52,3] to body[19,14]
+sew left[10,3] to body[20,66]
+sew left[10,1] to body[20,2]
+sew left[51,3] to body[20,12]
+sew left[51,1] to body[20,14]
+sew left[11,1] to body[21,66]
+sew left[11,3] to body[21,2]
+sew left[50,1] to body[21,12]
+sew left[50,3] to body[21,14]
+sew left[12,3] to body[22,66]
+sew left[12,1] to body[22,2]
+sew left[49,3] to body[22,12]
+sew left[49,1] to body[22,14]
+sew left[13,1] to body[23,66]
+sew left[13,3] to body[23,2]
+sew left[48,1] to body[23,12]
+sew left[48,3] to body[23,14]
+sew left[14,3] to body[24,66]
+sew left[14,1] to body[24,2]
+sew left[47,3] to body[24,12]
+sew left[47,1] to body[24,14]
+sew left[15,1] to body[25,66]
+sew left[15,3] to body[25,2]
+sew left[46,1] to body[25,12]
+sew left[46,3] to body[25,14]
+sew left[16,3] to body[26,66]
+sew left[16,1] to body[26,2]
+sew left[45,3] to body[26,12]
+sew left[45,1] to body[26,14]
+sew left[17,1] to body[27,66]
+sew left[17,3] to body[27,2]
+sew left[44,1] to body[27,12]
+sew left[44,3] to body[27,14]
+sew left[18,3] to body[28,66]
+sew left[18,1] to body[28,2]
+sew left[43,3] to body[28,12]
+sew left[43,1] to body[28,14]
+sew left[19,1] to body[29,66]
+sew left[19,3] to body[29,2]
+sew left[42,1] to body[29,12]
+sew left[42,3] to body[29,14]
+sew right[2,3] to body[12,33]
+sew right[2,1] to body[12,35]
+sew right[59,3] to body[12,45]
+sew right[59,1] to body[12,47]
+sew right[3,1] to body[13,33]
+sew right[3,3] to body[13,35]
+sew right[58,1] to body[13,45]
+sew right[58,3] to body[13,47]
+sew right[4,3] to body[14,33]
+sew right[4,1] to body[14,35]
+sew right[57,3] to body[14,45]
+sew right[57,1] to body[14,47]
+sew right[5,1] to body[15,33]
+sew right[5,3] to body[15,35]
+sew right[56,1] to body[15,45]
+sew right[56,3] to body[15,47]
+sew right[6,3] to body[16,33]
+sew right[6,1] to body[16,35]
+sew right[55,3] to body[16,45]
+sew right[55,1] to body[16,47]
+sew right[7,1] to body[17,33]
+sew right[7,3] to body[17,35]
+sew right[54,1] to body[17,45]
+sew right[54,3] to body[17,47]
+sew right[8,3] to body[18,33]
+sew right[8,1] to body[18,35]
+sew right[53,3] to body[18,45]
+sew right[53,1] to body[18,47]
+sew right[9,1] to body[19,33]
+sew right[9,3] to body[19,35]
+sew right[52,1] to body[19,45]
+sew right[52,3] to body[19,47]
+sew right[10,3] to body[20,33]
+sew right[10,1] to body[20,35]
+sew right[51,3] to body[20,45]
+sew right[51,1] to body[20,47]
+sew right[11,1] to body[21,33]
+sew right[11,3] to body[21,35]
+sew right[50,1] to body[21,45]
+sew right[50,3] to body[21,47]
+sew right[12,3] to body[22,33]
+sew right[12,1] to body[22,35]
+sew right[49,3] to body[22,45]
+sew right[49,1] to body[22,47]
+sew right[13,1] to body[23,33]
+sew right[13,3] to body[23,35]
+sew right[48,1] to body[23,45]
+sew right[48,3] to body[23,47]
+sew right[14,3] to body[24,33]
+sew right[14,1] to body[24,35]
+sew right[47,3] to body[24,45]
+sew right[47,1] to body[24,47]
+sew right[15,1] to body[25,33]
+sew right[15,3] to body[25,35]
+sew right[46,1] to body[25,45]
+sew right[46,3] to body[25,47]
+sew right[16,3] to body[26,33]
+sew right[16,1] to body[26,35]
+sew right[45,3] to body[26,45]
+sew right[45,1] to body[26,47]
+sew right[17,1] to body[27,33]
+sew right[17,3] to body[27,35]
+sew right[44,1] to body[27,45]
+sew right[44,3] to body[27,47]
+sew right[18,3] to body[28,33]
+sew right[18,1] to body[28,35]
+sew right[43,3] to body[28,45]
+sew right[43,1] to body[28,47]
+sew right[19,1] to body[29,33]
+sew right[19,3] to body[29,35]
+sew right[42,1] to body[29,45]
+sew right[42,3] to body[29,47]

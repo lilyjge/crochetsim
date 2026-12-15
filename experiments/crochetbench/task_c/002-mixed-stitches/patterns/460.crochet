@@ -1,0 +1,101 @@
+# Folded wing rows, three-sc toes and slip stitches restored. Face, stuffing and limb poses omitted.
+part body spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+round (2sc inc)*6 = 24
+round 24sc
+round 24sc
+round 24sc
+round 24sc
+round 24sc
+round 24sc
+round 24sc
+round (2sc dec)*6 = 18
+round (1sc dec)*6 = 12
+finish
+part head spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+round (2sc inc)*6 = 24
+round (3sc inc)*6 = 30
+round 30sc
+round 30sc
+round 30sc
+round 30sc
+round 30sc
+round 30sc
+round (3sc dec)*6 = 24
+round (2sc dec)*6 = 18
+round (1sc dec)*6 = 12
+finish
+part wing0 spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+round 18sc
+round 18sc
+round 18sc
+round (4sc dec)*3 = 15
+round (3sc dec)*3 = 12
+round (2sc dec)*3 = 9
+round (1sc dec)*3 = 6
+fold 3sc
+finish
+part antenna0 flat
+chain 9
+row inc 8slst
+finish
+part leg0_10 flat
+chain 7
+row inc3 6slst
+finish
+part leg0_7 flat
+chain 7
+row inc3 6slst
+finish
+part leg0_4 flat
+chain 7
+row inc3 6slst
+finish
+part wing1 spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+round 18sc
+round 18sc
+round 18sc
+round (4sc dec)*3 = 15
+round (3sc dec)*3 = 12
+round (2sc dec)*3 = 9
+round (1sc dec)*3 = 6
+fold 3sc
+finish
+part antenna1 flat
+chain 9
+row inc 8slst
+finish
+part leg1_10 flat
+chain 7
+row inc3 6slst
+finish
+part leg1_7 flat
+chain 7
+row inc3 6slst
+finish
+part leg1_4 flat
+chain 7
+row inc3 6slst
+finish
+sew head[14,1..12] to body[13,12..1]
+sew wing0[11,1..3] to body[11,8..10]
+sew antenna0[2,10] to head[2,3]
+sew leg0_10[2,9] to body[10,5]
+sew leg0_7[2,9] to body[7,5]
+sew leg0_4[2,9] to body[4,5]
+sew wing1[11,1..3] to body[11,13..15]
+sew antenna1[2,10] to head[2,7]
+sew leg1_10[2,9] to body[10,17]
+sew leg1_7[2,9] to body[7,17]
+sew leg1_4[2,9] to body[4,17]

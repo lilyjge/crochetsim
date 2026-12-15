@@ -1,0 +1,99 @@
+# All three hdc shells and back-loop stems. No stuffing or wrapping thread for the five indentations. Stem anchors estimated.
+part small joined
+mr 10hdc
+round hdc_inc*10 = 20
+round (1hdc hdc_inc)*10 = 30
+round (2hdc hdc_inc)*10 = 40
+round (3hdc hdc_inc)*10 = 50
+round 50hdc
+round 50hdc
+round 50hdc
+round 50hdc
+round 50hdc
+round (3hdc hdc_dec)*10 = 40
+round (2hdc hdc_dec)*10 = 30
+round (1hdc hdc_dec)*10 = 20
+round hdc_dec*10 = 10
+cinch
+part smallStem spiral
+mr 6
+round (2sc inc)*2
+round 8sc blo
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round (3sc inc)*2
+finish
+part medium joined
+mr 10hdc
+round hdc_inc*10 = 20
+round (1hdc hdc_inc)*10 = 30
+round (2hdc hdc_inc)*10 = 40
+round (3hdc hdc_inc)*10 = 50
+round (4hdc hdc_inc)*10 = 60
+round (5hdc hdc_inc)*10 = 70
+round 70hdc
+round 70hdc
+round 70hdc
+round 70hdc
+round 70hdc
+round 70hdc
+round 70hdc
+round (5hdc hdc_dec)*10 = 60
+round (4hdc hdc_dec)*10 = 50
+round (3hdc hdc_dec)*10 = 40
+round (2hdc hdc_dec)*10 = 30
+round (1hdc hdc_dec)*10 = 20
+round hdc_dec*10 = 10
+cinch
+part mediumStem spiral
+mr 6
+round (sc inc)*3
+round 9sc blo
+round 9sc
+round 9sc
+round 9sc
+round (2sc inc)*3
+finish
+part large joined
+mr 10hdc
+round hdc_inc*10 = 20
+round (1hdc hdc_inc)*10 = 30
+round (2hdc hdc_inc)*10 = 40
+round (3hdc hdc_inc)*10 = 50
+round (4hdc hdc_inc)*10 = 60
+round (5hdc hdc_inc)*10 = 70
+round (6hdc hdc_inc)*10 = 80
+round 80hdc
+round 80hdc
+round 80hdc
+round 80hdc
+round 80hdc
+round 80hdc
+round 80hdc
+round 80hdc
+round (6hdc hdc_dec)*10 = 70
+round (5hdc hdc_dec)*10 = 60
+round (4hdc hdc_dec)*10 = 50
+round (3hdc hdc_dec)*10 = 40
+round (2hdc hdc_dec)*10 = 30
+round (1hdc hdc_dec)*10 = 20
+round hdc_dec*10 = 10
+cinch
+part largeStem spiral
+mr 6
+round (sc inc)*3
+round 9sc blo
+round 9sc
+round 9sc
+round 9sc
+round (2sc inc)*3
+finish
+sew smallStem[10,1..10] to small[14,10..1]
+sew mediumStem[7,1..10] to medium[20,10..1]
+sew mediumStem[7,11..12] to medium[19,2..1]
+sew largeStem[7,1..10] to large[23,10..1]
+sew largeStem[7,11..12] to large[22,2..1]

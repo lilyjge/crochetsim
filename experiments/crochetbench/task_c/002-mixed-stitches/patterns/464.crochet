@@ -1,0 +1,310 @@
+# Oval bodies, three-hdc curls and folded arms. Curls attached at single points. Eyes, twisting, stuffing and final poses omitted.
+part pink spiral
+oval 20
+round inc 7sc 3inc 7sc 2inc
+round 1sc inc 7sc (1sc inc)*3 7sc (1sc inc)*2
+round 2sc inc 7sc (2sc inc)*3 7sc (2sc inc)*2
+round 3sc inc 7sc (3sc inc)*3 7sc (3sc inc)*2
+round 4sc inc 7sc (4sc inc)*3 7sc (4sc inc)*2
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round (8sc dec)*5
+round 45sc
+round 45sc
+round (7sc dec)*5
+round 40sc
+round (6sc dec)*5
+round (5sc dec)*5
+round (3sc dec)*6 = 24
+round (2sc dec)*6 = 18
+round (1sc dec)*6 = 12
+round dec*6 = 6
+cinch
+part pinkArm0 spiral
+mr 6
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round (2sc inc)*2
+round 8sc
+fold 4sc
+finish
+part pinkLeg0 spiral
+mr 6
+round (2sc inc)*2
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round (3sc inc)*2
+round (4sc inc)*2
+round (5sc inc)*2
+round 14sc
+round 14sc
+finish
+part pinkArm1 spiral
+mr 6
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round (2sc inc)*2
+round 8sc
+fold 4sc
+finish
+part pinkLeg1 spiral
+mr 6
+round (2sc inc)*2
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round (3sc inc)*2
+round (4sc inc)*2
+round (5sc inc)*2
+round 14sc
+round 14sc
+finish
+part pinkHair spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+finish
+part pinkCurl0 flat
+chain 15
+row 15hdc_inc3
+finish
+part pinkCurl1 flat
+chain 15
+row 15hdc_inc3
+finish
+part pinkCurl2 flat
+chain 15
+row 15hdc_inc3
+finish
+part pinkCurl3 flat
+chain 15
+row 15hdc_inc3
+finish
+part pinkCurl4 flat
+chain 15
+row 15hdc_inc3
+finish
+part pinkCurl5 flat
+chain 15
+row 15hdc_inc3
+finish
+part pinkCurl6 flat
+chain 12
+row 12hdc_inc3
+finish
+part pinkCurl7 flat
+chain 12
+row 12hdc_inc3
+finish
+part pinkCurl8 flat
+chain 12
+row 12hdc_inc3
+finish
+part red spiral
+oval 20
+round inc 7sc 3inc 7sc 2inc
+round 1sc inc 7sc (1sc inc)*3 7sc (1sc inc)*2
+round 2sc inc 7sc (2sc inc)*3 7sc (2sc inc)*2
+round 3sc inc 7sc (3sc inc)*3 7sc (3sc inc)*2
+round 4sc inc 7sc (4sc inc)*3 7sc (4sc inc)*2
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round (8sc dec)*5
+round 45sc
+round 45sc
+round (7sc dec)*5
+round 40sc
+round (6sc dec)*5
+round (5sc dec)*5
+round (3sc dec)*6 = 24
+round (2sc dec)*6 = 18
+round (1sc dec)*6 = 12
+round dec*6 = 6
+cinch
+part redArm0 spiral
+mr 6
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round (2sc inc)*2
+round 8sc
+fold 4sc
+finish
+part redLeg0 spiral
+mr 6
+round (2sc inc)*2
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round (3sc inc)*2
+round (4sc inc)*2
+round (5sc inc)*2
+round 14sc
+round 14sc
+finish
+part redArm1 spiral
+mr 6
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round 6sc
+round (2sc inc)*2
+round 8sc
+fold 4sc
+finish
+part redLeg1 spiral
+mr 6
+round (2sc inc)*2
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round (3sc inc)*2
+round (4sc inc)*2
+round (5sc inc)*2
+round 14sc
+round 14sc
+finish
+part redHair spiral
+mr 6
+round inc*6 = 12
+round (1sc inc)*6 = 18
+finish
+part redCurl0 flat
+chain 15
+row 15hdc_inc3
+finish
+part redCurl1 flat
+chain 15
+row 15hdc_inc3
+finish
+part redCurl2 flat
+chain 15
+row 15hdc_inc3
+finish
+part redCurl3 flat
+chain 15
+row 15hdc_inc3
+finish
+part redCurl4 flat
+chain 15
+row 15hdc_inc3
+finish
+part redCurl5 flat
+chain 15
+row 15hdc_inc3
+finish
+part redCurl6 flat
+chain 12
+row 12hdc_inc3
+finish
+part redCurl7 flat
+chain 12
+row 12hdc_inc3
+finish
+part redCurl8 flat
+chain 12
+row 12hdc_inc3
+finish
+sew pinkArm0[15,1..4] to pink[12,5..8]
+sew pinkLeg0[17,1..7] to pink[19,2..8]
+sew pinkLeg0[17,14..8] to pink[19,2..8]
+sew pinkArm1[15,1..4] to pink[12,28..31]
+sew pinkLeg1[17,1..7] to pink[19,15..21]
+sew pinkLeg1[17,14..8] to pink[19,15..21]
+sew pinkHair[3,1..18] to pink[1,18..1]
+sew pinkCurl0[1,1] to pinkHair[3,1]
+sew pinkCurl1[1,1] to pinkHair[3,4]
+sew pinkCurl2[1,1] to pinkHair[3,7]
+sew pinkCurl3[1,1] to pinkHair[3,10]
+sew pinkCurl4[1,1] to pinkHair[3,13]
+sew pinkCurl5[1,1] to pinkHair[3,16]
+sew pinkCurl6[1,1] to pinkHair[2,1]
+sew pinkCurl7[1,1] to pinkHair[2,5]
+sew pinkCurl8[1,1] to pinkHair[2,9]
+sew redArm0[15,1..4] to red[12,5..8]
+sew redLeg0[17,1..7] to red[19,2..8]
+sew redLeg0[17,14..8] to red[19,2..8]
+sew redArm1[15,1..4] to red[12,28..31]
+sew redLeg1[17,1..7] to red[19,15..21]
+sew redLeg1[17,14..8] to red[19,15..21]
+sew redHair[3,1..18] to red[1,18..1]
+sew redCurl0[1,1] to redHair[3,1]
+sew redCurl1[1,1] to redHair[3,4]
+sew redCurl2[1,1] to redHair[3,7]
+sew redCurl3[1,1] to redHair[3,10]
+sew redCurl4[1,1] to redHair[3,13]
+sew redCurl5[1,1] to redHair[3,16]
+sew redCurl6[1,1] to redHair[2,1]
+sew redCurl7[1,1] to redHair[2,5]
+sew redCurl8[1,1] to redHair[2,9]
+sew redArm0[1,1] to pinkArm1[1,1]

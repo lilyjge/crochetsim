@@ -1,0 +1,11 @@
+# Both pieces use dc. The body turns before rounds 2–4. Patch attached around round one. Colors follow the aligned sectors.
+part body joined
+mr 12dc
+round dc_inc*12 turn = 24
+round (1dc dc_inc)*12 turn = 36
+round (2dc dc_inc)*12 turn = 48
+finish
+part patch joined
+mr 12dc
+finish
+sew patch[1,1..12] to body[1,1..12]

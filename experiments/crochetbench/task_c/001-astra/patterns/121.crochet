@@ -1,0 +1,166 @@
+# Split the continuous 68-row wall into four sewn panels to close the seam. Base and wall counts retained. Cuff left unfolded and edging omitted.
+part base flat
+chain 24
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+row 24sc
+finish
+part a flat
+chain 13
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+finish
+part b flat
+chain 13
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+finish
+part c flat
+chain 13
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+finish
+part d flat
+chain 13
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+row 13sc
+finish
+sew a[25,1..13] to b[1,1..13]
+sew a[2,1] to base[1,1]
+sew a[3,13] to base[1,2]
+sew a[4,1] to base[1,3]
+sew a[5,13] to base[1,4]
+sew a[6,1] to base[1,5]
+sew a[7,13] to base[1,6]
+sew a[8,1] to base[1,7]
+sew a[9,13] to base[1,8]
+sew a[10,1] to base[1,9]
+sew a[11,13] to base[1,10]
+sew a[12,1] to base[1,11]
+sew a[13,13] to base[1,12]
+sew a[14,1] to base[1,13]
+sew a[15,13] to base[1,14]
+sew a[16,1] to base[1,15]
+sew a[17,13] to base[1,16]
+sew a[18,1] to base[1,17]
+sew a[19,13] to base[1,18]
+sew a[20,1] to base[1,19]
+sew a[21,13] to base[1,20]
+sew a[22,1] to base[1,21]
+sew a[23,13] to base[1,22]
+sew a[24,1] to base[1,23]
+sew a[25,13] to base[1,24]
+sew b[11,1..13] to c[1,1..13]
+sew b[2,1] to base[2,1]
+sew b[3,13] to base[3,24]
+sew b[4,1] to base[4,1]
+sew b[5,13] to base[5,24]
+sew b[6,1] to base[6,1]
+sew b[7,13] to base[7,24]
+sew b[8,1] to base[8,1]
+sew b[9,13] to base[9,24]
+sew b[10,1] to base[10,1]
+sew b[11,13] to base[11,24]
+sew c[25,1..13] to d[1,1..13]
+sew c[2,1] to base[11,24]
+sew c[3,13] to base[11,23]
+sew c[4,1] to base[11,22]
+sew c[5,13] to base[11,21]
+sew c[6,1] to base[11,20]
+sew c[7,13] to base[11,19]
+sew c[8,1] to base[11,18]
+sew c[9,13] to base[11,17]
+sew c[10,1] to base[11,16]
+sew c[11,13] to base[11,15]
+sew c[12,1] to base[11,14]
+sew c[13,13] to base[11,13]
+sew c[14,1] to base[11,12]
+sew c[15,13] to base[11,11]
+sew c[16,1] to base[11,10]
+sew c[17,13] to base[11,9]
+sew c[18,1] to base[11,8]
+sew c[19,13] to base[11,7]
+sew c[20,1] to base[11,6]
+sew c[21,13] to base[11,5]
+sew c[22,1] to base[11,4]
+sew c[23,13] to base[11,3]
+sew c[24,1] to base[11,2]
+sew c[25,13] to base[11,1]
+sew d[11,1..13] to a[1,1..13]
+sew d[2,1] to base[11,1]
+sew d[3,13] to base[10,24]
+sew d[4,1] to base[9,1]
+sew d[5,13] to base[8,24]
+sew d[6,1] to base[7,1]
+sew d[7,13] to base[6,24]
+sew d[8,1] to base[5,1]
+sew d[9,13] to base[4,24]
+sew d[10,1] to base[3,1]
+sew d[11,13] to base[2,24]

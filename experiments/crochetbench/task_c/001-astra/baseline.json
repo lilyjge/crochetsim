@@ -1,0 +1,217 @@
+{
+  "simulator_commit": "27eee69063348c4afeefc8613381bdadb78be96a",
+  "dataset_commit": "8187e0872c516a86cbdbf51db07e9c8d4402d481",
+  "split": "split_dataset/test.json",
+  "model": "gpt-6.3-astra",
+  "reasoning": "medium",
+  "seed": 0,
+  "mean": {
+    "BLEU": 0.05962295322537945,
+    "rouge1": 0.48872727170588515,
+    "rouge2": 0.19972692839485506,
+    "rougeL": 0.28033652083448213,
+    "chrF": 36.27244473476702
+  },
+  "items": {
+    "22": {
+      "sha256": {
+        "pattern.txt": "93a8da90e8a16f109bf4e13e4d0f485e538cc261e17555ce1db3b57d101baceb",
+        "input.jpg": "60d905c044b8ad0fa9610590224bcdf3fd3d5da83bcbc16d086defdbfb6284ea"
+      },
+      "translation_sha256": "15b544aea4628239318a4f650c274b26d6c4c34fd1c29def90b8d54e59c9651b",
+      "metrics": {
+        "BLEU": 0.07107440512601797,
+        "rouge1": 0.5804480651731162,
+        "rouge2": 0.2714285714285714,
+        "rougeL": 0.36048879837067216,
+        "chrF": 42.939405248049624
+      },
+      "simulation": {
+        "stitches": 1938,
+        "converged": false,
+        "intersections": 573,
+        "residual": 1.2097351339539957e-05
+      }
+    },
+    "98": {
+      "sha256": {
+        "pattern.txt": "7dc2a031cbef3e3519043c0376e3add65bdde158ad41632de13e8e06aaf16a02",
+        "input.jpg": "1dece6903bf224800a407ee2614ef9fbe36255966d6b6acbbc7864024abe3882"
+      },
+      "translation_sha256": "9a73f2c80c8c130881e2abafa11b68e20d835f701b6fc132c65facc24c23aff3",
+      "metrics": {
+        "BLEU": 0.050923410172603024,
+        "rouge1": 0.44528301886792454,
+        "rouge2": 0.15530303030303028,
+        "rougeL": 0.2679245283018868,
+        "chrF": 36.19046654567056
+      },
+      "simulation": {
+        "stitches": 180,
+        "converged": true,
+        "intersections": 0,
+        "residual": 1.4370472564143375e-06
+      }
+    },
+    "121": {
+      "sha256": {
+        "pattern.txt": "a5c66b725a7dc22a1f88273907094b5822636b56d9698b0bba80122f888a2ff6",
+        "input.jpg": "35459cdc5b30214ee36a33d21d56afc8d76e2c0881fa98795a0ae1b1af278544"
+      },
+      "translation_sha256": "2a0d5cf4b8d7a26a410311ec84be1bfc0c4cbf0e7b8d6c2e54efbfe5ce13127f",
+      "metrics": {
+        "BLEU": 0.053998787645024825,
+        "rouge1": 0.4897400820793434,
+        "rouge2": 0.15637860082304525,
+        "rougeL": 0.2653898768809849,
+        "chrF": 35.431215202590835
+      },
+      "simulation": {
+        "stitches": 1200,
+        "converged": true,
+        "intersections": 222,
+        "residual": 1.4659936019483042e-06
+      }
+    },
+    "143": {
+      "sha256": {
+        "pattern.txt": "43fe4c0903d80bf17a8ac9937aa05d31eb81cc574d3b7ed05cb9e1845012cb66",
+        "input.jpg": "d794b1859940c72dd11c9c1926d947fd67bad990fa6ccdae29ccbe9b71c21496"
+      },
+      "translation_sha256": "2432007280549c27927570b9d52df91068948e4f248066a0e2f3a95125062daf",
+      "metrics": {
+        "BLEU": 0.03277123922806073,
+        "rouge1": 0.36642685851318946,
+        "rouge2": 0.12385981757081134,
+        "rougeL": 0.22062350119904078,
+        "chrF": 28.839416804170142
+      },
+      "simulation": {
+        "stitches": 2966,
+        "converged": false,
+        "intersections": 1042,
+        "residual": 0.010076057318041046
+      }
+    },
+    "239": {
+      "sha256": {
+        "pattern.txt": "2314dbd7399aac351173a88474e3774958d1b79148d2cfd2f59a789ba29e684d",
+        "input.jpg": "4c00fc9e9fe5ecc1fb82f5b8095475398a7b0e39af8d46bb90e8586751ccaaf5"
+      },
+      "translation_sha256": "f5619b652413b6b7226bc9777f50137a5818b9c6a58375019b174792209f4193",
+      "metrics": {
+        "BLEU": 0.04061792315366506,
+        "rouge1": 0.4220532319391635,
+        "rouge2": 0.10305343511450381,
+        "rougeL": 0.22053231939163498,
+        "chrF": 34.86010738951556
+      },
+      "simulation": {
+        "stitches": 132,
+        "converged": true,
+        "intersections": 34,
+        "residual": 1.9906770329286886e-06
+      }
+    },
+    "460": {
+      "sha256": {
+        "pattern.txt": "ae6a4c98b9ff9f56f1ffeb587b9fdff10106462e51dc60f06321344d8363e1f4",
+        "input.jpg": "4c675074c8558b44afacc0eba093055e7db7689483fac43557274218fa3f7cb3"
+      },
+      "translation_sha256": "ab483fca0377607b3f4cc283377302d9114aa349d008abe8292da8d5df93542e",
+      "metrics": {
+        "BLEU": 0.07082310813014168,
+        "rouge1": 0.5290199809705042,
+        "rouge2": 0.2669208770257388,
+        "rougeL": 0.2987630827783064,
+        "chrF": 40.93849562364319
+      },
+      "simulation": {
+        "stitches": 974,
+        "converged": false,
+        "intersections": 332,
+        "residual": 0.00039805559050902495
+      }
+    },
+    "464": {
+      "sha256": {
+        "pattern.txt": "908faab595c2292ea66200fdab3f0fdc8b8b93cc67630b6294a1b1a7b83ca2fa",
+        "input.jpg": "6ccc3c52765978cb5a78930b457bca730b68cc0ad66199fc157a450f37556285"
+      },
+      "translation_sha256": "417fbd769374d8cd7e1e297d7a4e31614768e4f167b0d48f95d39b91f6de471e",
+      "metrics": {
+        "BLEU": 0.06986459049411227,
+        "rouge1": 0.5130674002751031,
+        "rouge2": 0.2190082644628099,
+        "rougeL": 0.2847317744154058,
+        "chrF": 36.768954380930076
+      },
+      "simulation": {
+        "stitches": 3512,
+        "converged": false,
+        "intersections": 4207,
+        "residual": 0.057928146789742285
+      }
+    },
+    "474": {
+      "sha256": {
+        "pattern.txt": "3f3a1268e86f4a9563937b83cd9d05dba6acceab34d2bf6ac1c44db1f131848e",
+        "input.jpg": "ab1160f33b7fbaea621f10731f1f602f28f80b4a2e1cd0f300282f3509585843"
+      },
+      "translation_sha256": "0ce7ea8aa28d55b7e59469ad8f85595dff831c290d8f25b9bcc1fd0050429779",
+      "metrics": {
+        "BLEU": 0.11267102938918355,
+        "rouge1": 0.6272984441301273,
+        "rouge2": 0.29865534324133053,
+        "rougeL": 0.314002828854314,
+        "chrF": 46.430639601452775
+      },
+      "simulation": {
+        "stitches": 6784,
+        "converged": false,
+        "intersections": 1487,
+        "residual": 0.01385335732411009
+      }
+    },
+    "695": {
+      "sha256": {
+        "pattern.txt": "6b9b20cd49fd97d1af9868d1b915bbf12f1fbd4b3365ad30a2ae5227902bdd2f",
+        "input.jpg": "7fbc42e2107763d3944fea8496772f57acb74958e9111b731d57dd18dc1fe9e3"
+      },
+      "translation_sha256": "b665e571dcd69756e6a9c21963df260d9d111db98a9be9894c8c14237b699760",
+      "metrics": {
+        "BLEU": 0.06318669071785457,
+        "rouge1": 0.5249169435215947,
+        "rouge2": 0.22488356620093147,
+        "rougeL": 0.32558139534883723,
+        "chrF": 34.53197220154598
+      },
+      "simulation": {
+        "stitches": 3115,
+        "converged": true,
+        "intersections": 60,
+        "residual": 1.9878672016904013e-06
+      }
+    },
+    "730": {
+      "sha256": {
+        "pattern.txt": "ad18cb0a574a85ff856ff17b481f8f21f0c1ef2d99cbcfbe15c1a4cde351e08e",
+        "input.jpg": "d335376e291c42748eefa9c0106fb76e7003f55e140d7f334aac7c9b6ce511c9"
+      },
+      "translation_sha256": "ac8f484d87d841b3c0cdf161c9877960e246ecac40894424f2964c373fa08ab4",
+      "metrics": {
+        "BLEU": 0.030298348197130797,
+        "rouge1": 0.38901869158878505,
+        "rouge2": 0.17777777777777778,
+        "rougeL": 0.2453271028037383,
+        "chrF": 25.79377435010145
+      },
+      "simulation": {
+        "stitches": 2334,
+        "converged": true,
+        "intersections": 0,
+        "residual": 1.7011486123301271e-06
+      }
+    }
+  }
+}

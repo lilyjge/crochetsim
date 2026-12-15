@@ -1,0 +1,99 @@
+# All three sizes and stems. Substituted sc for hdc and back-loop stitches. No wrapping yarn to indent the five lobes. Stem attachment points estimated.
+part small joined
+mr 10
+round inc*10 = 20
+round (1sc inc)*10 = 30
+round (2sc inc)*10 = 40
+round (3sc inc)*10 = 50
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round 50sc
+round (3sc dec)*10 = 40
+round (2sc dec)*10 = 30
+round (1sc dec)*10 = 20
+round dec*10 = 10
+cinch
+part smallStem spiral
+mr 6
+round (2sc inc)*2
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round 8sc
+round (3sc inc)*2
+finish
+part medium joined
+mr 10
+round inc*10 = 20
+round (1sc inc)*10 = 30
+round (2sc inc)*10 = 40
+round (3sc inc)*10 = 50
+round (4sc inc)*10 = 60
+round (5sc inc)*10 = 70
+round 70sc
+round 70sc
+round 70sc
+round 70sc
+round 70sc
+round 70sc
+round 70sc
+round (5sc dec)*10 = 60
+round (4sc dec)*10 = 50
+round (3sc dec)*10 = 40
+round (2sc dec)*10 = 30
+round (1sc dec)*10 = 20
+round dec*10 = 10
+cinch
+part mediumStem spiral
+mr 6
+round (sc inc)*3
+round 9sc
+round 9sc
+round 9sc
+round 9sc
+round (2sc inc)*3
+finish
+part large joined
+mr 10
+round inc*10 = 20
+round (1sc inc)*10 = 30
+round (2sc inc)*10 = 40
+round (3sc inc)*10 = 50
+round (4sc inc)*10 = 60
+round (5sc inc)*10 = 70
+round (6sc inc)*10 = 80
+round 80sc
+round 80sc
+round 80sc
+round 80sc
+round 80sc
+round 80sc
+round 80sc
+round 80sc
+round (6sc dec)*10 = 70
+round (5sc dec)*10 = 60
+round (4sc dec)*10 = 50
+round (3sc dec)*10 = 40
+round (2sc dec)*10 = 30
+round (1sc dec)*10 = 20
+round dec*10 = 10
+cinch
+part largeStem spiral
+mr 6
+round (sc inc)*3
+round 9sc
+round 9sc
+round 9sc
+round 9sc
+round (2sc inc)*3
+finish
+sew smallStem[10,1..10] to small[14,10..1]
+sew mediumStem[7,1..10] to medium[20,10..1]
+sew mediumStem[7,11..12] to medium[19,2..1]
+sew largeStem[7,1..10] to large[23,10..1]
+sew largeStem[7,11..12] to large[22,2..1]

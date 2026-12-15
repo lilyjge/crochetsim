@@ -65,6 +65,7 @@ Check three separate questions before interpreting the output.
 - [Architecture, equations, assumptions and related work](docs/mechanics.md)
 - [Verification results, throughput and limitations](docs/verification.md)
 - [Protocol for calibration and physical validation](docs/calibration.md)
+- [Experiment index and CrochetBench pilot](experiments/README.md)
 
 ## Research status
 

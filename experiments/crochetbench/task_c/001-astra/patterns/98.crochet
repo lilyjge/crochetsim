@@ -1,0 +1,8 @@
+# Five joined rounds retain the 12–60 stitch counts. Substituting sc for dc shortens the radius and can cause ruffling. Surface seams omitted.
+part body joined
+mr 12
+round inc*12 = 24
+round (1sc inc)*12 = 36
+round (2sc inc)*12 = 48
+round (3sc inc)*12 = 60
+finish

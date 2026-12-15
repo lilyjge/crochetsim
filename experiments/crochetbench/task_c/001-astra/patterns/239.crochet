@@ -1,0 +1,11 @@
+# Replaced turned dc rounds with joined sc. The 12-stitch center patch is sewn onto the first round. Color sectors aligned for display.
+part body joined
+mr 12
+round inc*12 = 24
+round (1sc inc)*12 = 36
+round (2sc inc)*12 = 48
+finish
+part patch joined
+mr 12
+finish
+sew patch[1,1..12] to body[1,1..12]

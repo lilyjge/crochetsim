@@ -1,0 +1,9 @@
+# Experiment index
+
+Use this index to find a frozen run and its replay instructions. Simulator timing measurements live in the [performance benchmark](../benchmarks/performance.py), with [results and methodology](../docs/verification.md).
+
+| Suite | Task | Run | Question | Result |
+| --- | --- | --- | --- | --- |
+| CrochetBench | C | [001-astra](crochetbench/task_c/001-astra/README.md) | How well do image-generated instructions translate into single-crochet shells? | 10 hand translations compiled, 5 converged, 2 converged without detected intersections. |
+
+See [AGENTS.md](../AGENTS.md) for the run layout and artifact policy. Run numbers are local to each task.

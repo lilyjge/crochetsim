@@ -1,6 +1,6 @@
 # crochetsim
 
-A Python package for executing single-crochet programs, finding a quasi-static 3D equilibrium, and inspecting the result down to individual stitches. The simulation, renderer and desktop editor all run locally on the CPU. The compiler works with the Python standard library alone.
+A Python package for executing crochet programs, finding a quasi-static 3D equilibrium, and inspecting the result down to individual stitches. The simulation, renderer and desktop editor all run locally on the CPU. The compiler works with the Python standard library alone.
 
 ![Two simulated views of each of the eight example programs](docs/gallery.png)
 
@@ -21,6 +21,7 @@ For headless work, install with `python -m pip install -e .`. With uv, use `uv v
 
 ```sh
 crochetsim validate examples/ruffle.crochet
+crochetsim render examples/mixed.crochet -o dish.png
 crochetsim simulate examples/sphere.crochet --pressure body=100 --npz shell.npz
 crochetsim render examples/assembly.crochet -o assembly.png --azimuth -48 --elevation 6
 python -m pytest -q
@@ -69,4 +70,4 @@ Check three separate questions before interpreting the output.
 
 ## Research status
 
-The model predicts an equilibrium of an effective elastic shell. Its material defaults are **uncalibrated**. A valid program or a successful solve provides no guarantee of manufacturability. The solver checks final surface intersections but supplies no self-contact response. Stitches have no resolved yarn friction, sliding, hysteresis, tension history or stuffing mechanics. The renderer uses illustrative yarn paths. The package contains no training, scoring or dataset-generation code.
+The model predicts an equilibrium of an effective elastic shell. Its material defaults are **uncalibrated**. A valid program or a successful solve provides no guarantee of manufacturability. Optional vertex repulsion can miss surface crossings. A bulk fill approximation supports closed pieces. The solver does not resolve individual fibers, yarn friction, sliding, hysteresis or tension history. The renderer uses illustrative yarn paths. The package contains no training, scoring or dataset-generation code.

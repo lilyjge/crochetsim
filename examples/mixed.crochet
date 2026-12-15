@@ -1,0 +1,9 @@
+# Two colors, one turning round and a short rim
+part dish joined
+mr 12dc @d37c57
+round dc_inc*12@d37c57 = 24
+round (dc@d37c57 dc_inc@f2cd89)*12 = 36
+round 36hdc@39867b blo = 36
+round 36sc@39867b turn = 36
+round 36slst@f2cd89
+finish

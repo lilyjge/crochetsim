@@ -39,6 +39,41 @@ def _frame(tangent, direction):
     return np.column_stack((u, v, np.cross(u, v))), ambiguous or not length
 
 
+def _wrap_wall(mesh, xyz, index, pairs):
+    """Seed a tied rectangular strip along a complete sequence of edge anchors."""
+    topo = mesh.topology
+    part = topo.parts[index]
+    rows = part.courses
+    width = len(rows[0].ids)
+    if part.mode != "flat" or len(rows) < 5 or len(pairs) != len(rows) - 1:
+        return False
+    if any(len(row.ids) != width for row in rows):
+        return False
+    joins = {tuple(sorted(pair)) for seam in topo.seams for pair in seam.pairs}
+    last = rows[-1].ids[:: rows[-1].direction]
+    if not all((a, b) in joins for a, b in zip(rows[0].ids, last)):
+        return False
+    anchors = dict(pairs)
+    for side in (0, -1):
+        ids = [r.ids[:: r.direction][side] for r in rows[1:]]
+        if all(k in anchors for k in ids):
+            break
+    else:
+        return False
+    path = xyz[mesh.top_edges[[anchors[k] for k in ids]]].mean(axis=1)
+    # Corner stitches may be shared by both edges. Smooth only the initial guess.
+    path = (np.roll(path, 1, axis=0) + 2 * path + np.roll(path, -1, axis=0)) / 4
+    centered = path - path.mean(axis=0)
+    normal = np.cross(centered, np.roll(centered, -1, axis=0)).sum(axis=0)
+    if np.linalg.norm(normal) < mesh.material.width**2:
+        return False
+    distances = (np.arange(width + 1) - 0.5) * mesh.material.width
+    offset = distances[:, None] * normal / np.linalg.norm(normal)
+    for strip, point in zip(mesh.strips[index], np.vstack([path[-1], path])):
+        xyz[strip.upper] = point + (offset if side == 0 else offset[::-1])
+    return True
+
+
 def _place(mesh, xyz, part, name, pairs, warnings):
     """Fit all the child's available anchor pairs with one proper rotation."""
     source, target = mesh.top_edges[np.asarray(pairs).T]
@@ -125,7 +160,8 @@ def align(mesh, x, poses=None):
     for seam in topo.seams:
         for child, parent in seam.pairs:
             name = topo.stitches[child].part
-            by_child.setdefault(name, []).append((child, parent))
+            if name != topo.stitches[parent].part:
+                by_child.setdefault(name, []).append((child, parent))
 
     warnings = []
     pending = {
@@ -136,9 +172,15 @@ def align(mesh, x, poses=None):
     while pending:
         for name, pairs in pending.items():
             if all(topo.stitches[p].part not in pending for _, p in pairs):
-                _place(
-                    mesh, xyz, mesh.vertex_parts == indices[name], name, pairs, warnings
-                )
+                if not _wrap_wall(mesh, xyz, indices[name], pairs):
+                    _place(
+                        mesh,
+                        xyz,
+                        mesh.vertex_parts == indices[name],
+                        name,
+                        pairs,
+                        warnings,
+                    )
                 break
         else:
             # Prefer a link to an already placed piece when breaking a cycle.

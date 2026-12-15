@@ -109,6 +109,7 @@ def _yarn(result, colors, radius):
     post = np.ones(len(sts), bool)
     # A decrease has a second pair of insertion legs, sharing the crown.
     extra = []
+    roots = []
     for part, strips in zip(mesh.topology.parts, mesh.strips):
         for course in part.courses:
             if course.kind == "chain":
@@ -130,10 +131,28 @@ def _yarn(result, colors, radius):
                 s = sts[sid]
                 if s.kind == "mr":
                     base[sid] = x[strips[0].start]
+                elif s.kind == "oval":
+                    length = (len(course.ids) - 6) // 2
+                    j = s.index - 1
+                    k = min(j - 0.5, len(course.ids) - 2.5 - j)
+                    u = np.clip(k, 0, length)
+                    start = strips[0].start
+                    base[sid] = (
+                        x[start + int(np.floor(u))] + x[start + int(np.ceil(u))]
+                    ) / 2
                 else:
                     base[sid] = top[s.parents[0]]
-                    if s.kind == "dec":
+                    for parent in s.parents[1:]:
                         extra.append(sid)
+                        roots.append(top[parent])
+                    if s.post == "slst":
+                        post[sid] = False
+                    if s.loop != "both":
+                        base[sid] += (
+                            (0.13 if s.loop == "flo" else -0.13)
+                            * _unit(np.cross(b[sid] - a[sid], top[sid] - base[sid]))
+                            * w
+                        )
 
     def strands(ids, template, root, narrow=1.0):
         dx = b[ids] - a[ids]
@@ -146,8 +165,17 @@ def _yarn(result, colors, radius):
 
     ids = np.arange(len(sts))
     paths = [strands(ids, _HEAD, base), strands(ids[post], _POST, base[post])]
+    for kind, turns in (("hdc", 1), ("dc", 2), ("tr", 3)):
+        tall = np.array([s.id for s in sts if s.post == kind], dtype=int)
+        if len(tall):
+            t = np.linspace(0, 1, turns * 12 + 1)
+            phase = 2 * np.pi * turns * t
+            wrap = np.column_stack(
+                [0.29 * np.cos(phase), 0.32 + 0.43 * t, 0.29 * np.sin(phase)]
+            )
+            paths.append(strands(tall, wrap, base[tall]))
     if extra:
-        other = np.array([top[sts[s].parents[1]] for s in extra])
+        other = np.array(roots)
         paths.append(strands(np.array(extra), _POST, other, 0.72))
     segs = np.concatenate([p[0] for p in paths])
     owners = np.concatenate([p[1] for p in paths])
@@ -155,11 +183,16 @@ def _yarn(result, colors, radius):
 
 
 def build_scene(
-    result: Result, mode="yarn", *, selected=(), color=(66, 157, 146), yarn_radius=None
+    result: Result, mode="yarn", *, selected=(), color=None, yarn_radius=None
 ):
     """Build camera-independent geometry once and reuse it across several views."""
     mesh, x = result.mesh, result.positions
     gauge = min(mesh.material.width, mesh.material.height)
+    if color is None:
+        color = [
+            tuple(bytes.fromhex(st.color)) if st.color else (66, 157, 146)
+            for st in mesh.topology.stitches
+        ]
     colors = np.broadcast_to(
         np.asarray(color, float), (len(mesh.topology.stitches), 3)
     ).copy()
@@ -447,7 +480,7 @@ def render(
     mode="yarn",
     *,
     selected=(),
-    color=(66, 157, 146),
+    color=None,
     yarn_radius=None,
     light=(-0.45, 0.6, 0.8),
     background=(248, 247, 242),

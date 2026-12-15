@@ -104,3 +104,14 @@ The camera is orthographic. Azimuth starts on −Y and advances toward +X. Eleva
 | `bend` | Largest absolute hinge angle incident on a face vertex, blue at zero, gold at 30° and red from 60° |
 
 The overlays include lighting and saturate at the stated limits. Read the arrays for measurements.
+
+For mixed posts, set `Material(hdc_ratio=1.5, dc_ratio=2, tr_ratio=3, slst_ratio=0.4)` to adjust their heights relative to the base gauge. The default renderer reads operation colors. An explicit RGB triple or per-stitch array overrides them. `mesh.rest_angles` stores signed hinge targets in radians. Fold springs follow explicit seam pairs in `mesh.seam_edges`.
+
+For a compression-only fill trial on a closed, intersection-free shell named body, start at its unloaded equilibrium.
+
+```python
+target = 1.1 * result.volumes["body"]
+filled = cs.simulate(result.mesh, initial=result, loads=cs.Loads(stuffing={"body": target}))
+```
+
+The target is in cubic metres. Set `Loads(contact_distance=0.001)` to enable approximate vertex contact at 1 mm. Both loads default to off. See [mechanics](mechanics.md) for the force laws and contact limitations.

@@ -2,11 +2,12 @@
 
 import itertools
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 from numpy.typing import NDArray
 
-from .language import Topology
+from .language import Topology, arity
 
 
 class ModelError(ValueError):
@@ -25,6 +26,18 @@ class Material:
     bending: float = 0.000055
     density: float = 0.35
     seam_stiffness: float = 120.0
+
+    bulk_modulus: float = 500.0
+    contact_stiffness: float = 80.0
+    hdc_ratio: float = 1.5
+    dc_ratio: float = 2.0
+    tr_ratio: float = 3.0
+    slst_ratio: float = 0.4
+
+    def rise(self, stitch):
+        return self.height * (
+            1.0 if stitch.post == "sc" else getattr(self, stitch.post + "_ratio")
+        )
 
     def __post_init__(self):
         for k, v in vars(self).items():
@@ -46,6 +59,8 @@ class Strip:
     stop: int  # one past last new vertex
     face_start: int
     face_stop: int
+    rise: float
+    oval_xy: NDArray | None = None
 
 
 @dataclass
@@ -65,10 +80,16 @@ class Mesh:
     vertex_parts: NDArray
     strips: tuple[tuple[Strip, ...], ...]
     seam_edges: NDArray
+    rest_angles: NDArray
 
     @property
     def n_vertices(self):
         return len(self.vertex_parts)
+
+    @cached_property
+    def neighbor_keys(self):
+        a, b = self.faces, np.roll(self.faces, 1, axis=1)
+        return np.unique(np.minimum(a, b) * self.n_vertices + np.maximum(a, b))
 
     def anchors(self, x):
         return x[self.top_edges].mean(axis=1)
@@ -88,6 +109,8 @@ class Mesh:
 def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_phase=0):
     """Build connectivity and local reference charts, independent of any 3D seed."""
     w, h = material.width, material.height
+    bends = {}
+    folds = []
     faces, charts, owners, aux, strips = [], [], [], [], []
     vertex_parts, face_parts = [], []
     edges = np.empty((len(topology.stitches), 2), np.int64)
@@ -108,6 +131,7 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
 
     # Symmetric charts for the two fan caps. The extra spiral ear is w,w,h.
     def fan(a, b, pole, sid, closing=False):
+        h = material.height if closing else material.rise(topology.stitches[sid])
         if h <= w / 2:
             raise ModelError("Ring sectors require height > width/2")
         B = (w, 0.0)
@@ -139,6 +163,20 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
         joined = part.mode == "joined"
         lower = []
         for course in part.courses:
+            oval_xy = None
+            folding = course.kind == "fold"
+            rise = sum(material.rise(topology.stitches[k]) for k in course.ids) / len(
+                course.ids
+            )
+            if all(topology.stitches[k].post == "sc" for k in course.ids):
+                rise = h
+            if folding:
+                half = len(course.ids)
+                prev = part.courses[-2].ids
+                folds.extend(zip(prev[:half], reversed(prev[half:])))
+                lower = (
+                    lower[: half + 1] if course.direction > 0 else lower[-half - 1 :]
+                )
             start, f0 = len(vertex_parts), len(faces)
             ids = list(course.ids)
             reverse = course.direction < 0
@@ -148,6 +186,41 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
             samples = []
             if course.kind == "chain":
                 upper = vertices(count + 1)
+            elif course.kind == "oval":
+                # Two straight strips share a spine. Three sectors close each end.
+                length = (count - 6) // 2
+                spine = vertices(length + 1)
+                upper = vertices(count + int(spiral))
+                if joined:
+                    upper.append(upper[0])
+                xy = {v: (w * (j - length / 2), 0.0) for j, v in enumerate(spine)}
+                if h <= w / 2:
+                    raise ModelError("Oval sectors require height > width/2")
+                for j in range(length + 1):
+                    xy[upper[1 + j]] = (xy[spine[j]][0], h)
+                    xy[upper[count - 2 - j]] = (xy[spine[j]][0], -h)
+                for center, offset, sign in [
+                    (spine[0], count - 2, -1),
+                    (spine[-1], length + 1, 1),
+                ]:
+                    for k in range(3):
+                        j = (offset + k) % count
+                        fan(upper[j], upper[(j + 1) % count], center, ids[j])
+                    for k in (1, 2):
+                        xy[upper[(offset + k) % count]] = (
+                            xy[center][0] + sign * w * 0.866,
+                            sign * (1.5 - k) * h,
+                        )
+                for j in [*range(1, length + 1), *range(length + 4, count - 2)]:
+                    a, b = upper[j : j + 2]
+                    idx = j - 1 if j <= length else count - 2 - j
+                    c, d = spine[idx], spine[idx + (1 if j <= length else -1)]
+                    tri(b, a, c, xy[b], xy[a], xy[c], ids[j], True)
+                    tri(b, c, d, xy[b], xy[c], xy[d], ids[j], True)
+                if spiral:
+                    ear(upper[-1], upper[-2], upper[0], ids[-1])
+                    xy[upper[-1]] = (xy[upper[0]][0] - w, 0.0)
+                oval_xy = np.array([xy[v] for v in range(start, len(vertex_parts))])
             elif course.kind == "mr":
                 if count < 3:
                     raise ModelError(
@@ -163,15 +236,17 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
                     # Vertex order (tip, penultimate, first) gives a shared reverse halfedge.
                     ear(upper[-1], upper[-2], upper[0], ids[-1])
             else:
-                if joined and count < 3:
+                if joined and not folding and count < 3:
                     raise ModelError(
                         f"{part.name}: joined shell needs ≥3 stitches per round"
                     )
-                if spiral and count < 2:
+                if spiral and not folding and count < 2:
                     raise ModelError(
                         f"{part.name}: spiral shell needs ≥2 stitches per round"
                     )
-                if joined:
+                if folding:
+                    upper = vertices(count + 1)
+                elif joined:
                     upper = vertices(count)
                     upper.append(upper[0])
                 elif spiral:
@@ -183,16 +258,53 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
                 while j < count:
                     sid = ids[j]
                     st = topology.stitches[sid]
-                    m = len(st.parents)
-                    n = 2 if st.kind == "inc" else 1
+                    m, n = arity(st.kind)
+                    if st.loop != "both":
+                        for parent in st.parents:
+                            bends[tuple(sorted(edges[parent]))] = (
+                                (1 if st.loop == "blo" else -1)
+                                * course.direction
+                                * np.pi
+                                / 4
+                            )
+                    height = material.rise(st)
                     dx = (m - n) * w / 2
-                    if abs(dx) >= h:
+                    if min(abs(dx), w / 2) >= height:
                         raise ModelError("Shaping tiles require height > width/2")
-                    dy = np.sqrt(h * h - dx * dx)
+                    dy = np.sqrt(height * height - min(abs(dx), w / 2) ** 2)
                     a, b = lower[i], lower[i + m]
                     c, d = upper[j], upper[j + n]
                     A, B, C, D = (0.0, 0.0), (m * w, 0.0), (dx, dy), (dx + n * w, dy)
-                    if n == 2:
+                    if max(m, n) > 2:
+                        # Fan from each short-edge endpoint to half of the long edge.
+                        split = max(m, n) // 2
+                        if n > 2:
+                            for k in range(n):
+                                v, V = (a, A) if k < split else (b, B)
+                                tri(
+                                    v,
+                                    upper[j + k + 1],
+                                    upper[j + k],
+                                    V,
+                                    (dx + (k + 1) * w, dy),
+                                    (dx + k * w, dy),
+                                    ids[j + k],
+                                )
+                            tri(a, b, upper[j + split], A, B, (dx + split * w, dy), sid)
+                        else:
+                            for k in range(m):
+                                v, V = (c, C) if k < split else (d, D)
+                                tri(
+                                    lower[i + k],
+                                    lower[i + k + 1],
+                                    v,
+                                    (k * w, 0.0),
+                                    ((k + 1) * w, 0.0),
+                                    V,
+                                    sid,
+                                )
+                            tri(lower[i + split], d, c, (split * w, 0.0), D, C, sid)
+                    elif n == 2:
                         mid, M = upper[j + 1], (dx + w, dy)
                         tri(a, mid, c, A, M, C, sid)
                         tri(a, b, mid, A, B, M, sid)
@@ -228,6 +340,8 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
                     len(vertex_parts),
                     f0,
                     len(faces),
+                    rise,
+                    oval_xy,
                 )
             )
             lower = upper
@@ -252,6 +366,7 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
                     len(vertex_parts),
                     f0,
                     len(faces),
+                    h,
                 )
             )
         strips.append(tuple(piece))
@@ -280,7 +395,11 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
                 prev = charts[fj, k] - charts[fj, (k + 1) % 3]
                 l2 = delta[0] ** 2 + delta[1] ** 2
                 if abs(l2 - (prev[0] ** 2 + prev[1] ** 2)) > l2 * 1e-9:
-                    raise ModelError(f"Incompatible edge length at {key}")
+                    # Unequal neighboring post heights impose competing side lengths.
+                    pair = [topology.stitches[owners[f]] for f in (fi, fj)]
+                    if all(st.post == "sc" and max(arity(st.kind)) <= 2 for st in pair):
+                        raise ModelError(f"Incompatible edge length at {key}")
+                    l2 = (l2 + np.dot(prev, prev)) / 2
                 hinges.append((u, v, t, r))
                 hinge_faces.append((fi, fj))
                 weights.append(1.5 * l2 / (area[fi] + area[fj]))
@@ -290,7 +409,7 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
     for a, b in pending:
         if topology.parts[vertex_parts[a]].cinched:
             raise ModelError("Open edge on cinched surface")
-    pairs = [pair for seam in topology.seams for pair in seam.pairs]
+    pairs = [pair for seam in topology.seams for pair in seam.pairs] + folds
     seam_edges = edges[np.asarray(pairs, np.int64).reshape(-1, 2)].reshape(-1, 4)
     return Mesh(
         topology,
@@ -308,4 +427,5 @@ def make_mesh(topology: Topology, material: Material = Material(), *, diagonal_p
         np.asarray(vertex_parts),
         tuple(strips),
         seam_edges,
+        np.array([bends.get((min(a, b), max(a, b)), 0.0) for a, b, _, _ in hinges]),
     )

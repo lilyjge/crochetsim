@@ -8,14 +8,33 @@ from dataclasses import dataclass, replace
 from typing import Literal, NoReturn
 
 Mode = Literal["flat", "joined", "spiral"]
-CourseKind = Literal["chain", "mr", "row", "round"]
-StitchKind = Literal["chain", "mr", "sc", "inc", "dec"]
+CourseKind = Literal["chain", "mr", "row", "round", "oval", "fold"]
+StitchKind = str
 IssueKind = Literal["syntax", "semantic", "unsupported", "limit"]
 MAX_STITCHES = 200_000
 MAX_DEPTH = 32
 
 # Number of input and output loops per operation.
-_ARITY = {"mr": (0, 1), "chain": (0, 1), "sc": (1, 1), "inc": (1, 2), "dec": (2, 1)}
+POSTS = ("sc", "hdc", "dc", "tr", "slst")
+_SHAPE = re.compile(r"(?:(sc|hdc|dc|tr)_)?(inc|dec)([1-9][0-9]{0,8})?")
+
+
+def arity(kind: str) -> tuple[int, int]:
+    if kind in ("mr", "chain", "oval"):
+        return 0, 1
+    if kind in POSTS:
+        return 1, 1
+    match = _SHAPE.fullmatch(kind)
+    if not match or match[3] == "1":
+        raise ValueError(kind)
+    n = int(match[3] or 2)
+    return (1, n) if match[2] == "inc" else (n, 1)
+
+
+def post_type(kind):
+    if kind in POSTS:
+        return kind
+    return kind.split("_")[0] if "_" in kind else "sc"
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +62,7 @@ class StitchOp:
     line: int = 1
     column: int = 1
     end_column: int | None = None
+    color: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +80,9 @@ class CourseSpec:
     operations: tuple[StitchOp | Repeat, ...]
     expected: int | None = None
     line: int = 1
+    loop: str = "both"
+    foundation: str = "sc"
+    turn: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +109,7 @@ class Sew:
     left: Span
     right: Span
     line: int = 1
+    internal: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +133,9 @@ class Stitch:
     column: int
     end_column: int | None = None
     repeat_path: tuple[int, ...] = ()
+    post: str = "sc"
+    loop: str = "both"
+    color: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,7 +200,7 @@ class Validation:
 
 
 _NAME = re.compile(r"[a-zA-Z_][a-zA-Z_0-9]*")
-_TOKEN = re.compile(r"[a-zA-Z_][a-zA-Z_0-9]*|[0-9]+|\.\.|\S")
+_TOKEN = re.compile(r"@[a-fA-F0-9]{6}|[a-zA-Z_][a-zA-Z_0-9]*|[0-9]+|\.\.|\S")
 
 
 class _Line:
@@ -224,11 +251,18 @@ class _Line:
         if self.word:
             self.fail(f"unexpected token {self.word!r}")
 
+    def color(self):
+        if self.word.startswith("@"):
+            if len(self.word) != 7:
+                self.fail("expected @ followed by six hexadecimal digits")
+            return self.take()[1:]
+        return None
+
     def operations(self, depth: int = 0) -> tuple[StitchOp | Repeat, ...]:
         if depth > MAX_DEPTH:
             self.fail("repeat nesting too deep", "limit")
         ops: list[StitchOp | Repeat] = []
-        while self.word and self.word not in (")", "="):
+        while self.word and self.word not in (")", "=", "blo", "flo", "turn"):
             col = self.column
             if self.word == "(":
                 self.take()
@@ -240,15 +274,20 @@ class _Line:
                 continue
             prefix = self.count() if self.word.isdigit() else None
             if not _NAME.fullmatch(self.word):
-                self.fail("expected sc, inc, dec or a repeat group")
-            if self.word not in ("sc", "inc", "dec"):
+                self.fail("expected a stitch or a repeat group")
+            try:
+                inputs, _ = arity(self.word)
+                if inputs == 0:
+                    raise ValueError
+            except ValueError:
                 self.fail(f"unsupported stitch {self.word!r}", "unsupported")
             kind = self.take()
             count = prefix or 1
             if prefix is None and self.word == "*":
                 self.take()
                 count = self.count()
-            ops.append(StitchOp(kind, count, self.number, col, self.last_end))
+            color = self.color()
+            ops.append(StitchOp(kind, count, self.number, col, self.last_end, color))
         if not ops:
             self.fail("empty stitch sequence")
         return tuple(ops)
@@ -256,16 +295,24 @@ class _Line:
     def course(self) -> CourseSpec:
         col = self.column
         kind = self.take()
-        if kind in ("mr", "chain"):
+        foundation = "sc"
+        if kind in ("mr", "chain", "oval"):
             count = self.count()
-            ops = (StitchOp(kind, count, self.number, col, self.last_end),)
+            if kind == "mr" and self.word in POSTS:
+                foundation = self.take()
+            color = self.color()
+            ops = (StitchOp(kind, count, self.number, col, self.last_end, color),)
         else:
             ops = self.operations()
+        loop = self.take() if self.word in ("blo", "flo") else "both"
+        turn = self.word == "turn"
+        if turn:
+            self.take()
         expected = None
         if self.word == "=":
             self.take()
             expected = self.count()
-        return CourseSpec(kind, ops, expected, self.number)
+        return CourseSpec(kind, ops, expected, self.number, loop, foundation, turn)
 
     def span(self) -> Span:
         column = self.column
@@ -293,7 +340,7 @@ def parse(text: str) -> Program:
             continue
         line = _Line(source, number)
         command = line.word
-        if header and command in ("part", "sew", "finish", "cinch"):
+        if header and command in ("part", "sew", "tie", "finish", "cinch"):
             name, mode, start = header
             parts.append(
                 PartSpec(name, mode, tuple(courses), command == "cinch", start, number)
@@ -314,12 +361,21 @@ def parse(text: str) -> Program:
             if line.word not in ("spiral", "joined", "flat"):
                 line.fail(f"unsupported part mode {line.word!r}", "unsupported")
             header = (name, line.take(), number)
-        elif command == "sew":
+        elif command in ("sew", "tie"):
             line.take()
             left = line.span()
             line.take("to")
-            seams.append(Sew(left, line.span(), number))
-        elif command in ("mr", "chain", "round", "row", "finish", "cinch"):
+            seams.append(Sew(left, line.span(), number, command == "tie"))
+        elif command in (
+            "mr",
+            "chain",
+            "oval",
+            "fold",
+            "round",
+            "row",
+            "finish",
+            "cinch",
+        ):
             if not header:
                 line.fail(
                     "expected a part declaration before this statement", "semantic"
@@ -349,11 +405,18 @@ def _counts(
                 _fail("syntax", "empty repeat group", op.line, op.column)
             take, make = _counts(op.body, allowed, depth + 1)
         else:
-            if op.kind not in allowed:
+            if op.color is not None and not re.fullmatch("[a-fA-F0-9]{6}", op.color):
+                _fail("syntax", "invalid yarn color", op.line, op.column)
+            try:
+                take, make = arity(op.kind)
+            except ValueError:
                 _fail(
                     "unsupported", f"unsupported stitch {op.kind!r}", op.line, op.column
                 )
-            take, make = _ARITY[op.kind]
+            if (allowed and op.kind not in allowed) or (not allowed and not take):
+                _fail(
+                    "unsupported", f"unsupported stitch {op.kind!r}", op.line, op.column
+                )
         consumed += take * op.count
         produced += make * op.count
     return consumed, produced
@@ -410,22 +473,53 @@ def compile(program: Program | str, *, max_stitches: int = MAX_STITCHES) -> Topo
         previous = None
         for index, course in enumerate(part.courses, 1):
             if index == 1:
-                required = "chain" if flat else "mr"
+                required = (
+                    "chain" if flat else ("oval" if course.kind == "oval" else "mr")
+                )
                 allowed = (required,)
             else:
                 required = "row" if flat else "round"
-                allowed = ("sc", "inc", "dec")
+                allowed = ()
+                if (
+                    course.kind == "fold"
+                    and not flat
+                    and index == len(part.courses)
+                    and not part.cinched
+                ):
+                    required = "fold"
             if course.kind != required:
                 _fail(
                     "semantic",
                     f"expected {required} for course {index} in {part.mode} work",
                     course.line,
                 )
+            if course.turn and (part.mode != "joined" or course.kind != "round"):
+                _fail("semantic", "turn requires a joined round", course.line)
+            if course.loop not in ("both", "blo", "flo") or (
+                index == 1 and course.loop != "both"
+            ):
+                _fail("semantic", "invalid loop selection", course.line)
+            if course.foundation not in POSTS or (
+                course.kind != "mr" and course.foundation != "sc"
+            ):
+                _fail("semantic", "invalid foundation stitch", course.line)
             consumed, produced = _counts(course.operations, allowed)
-            if not produced:
-                _fail("semantic", "empty course", course.line)
+            if course.kind == "oval" and (produced < 8 or produced % 2):
+                _fail(
+                    "semantic",
+                    "oval needs an even perimeter of at least 8",
+                    course.line,
+                )
             if produced + len(stitches) > max_stitches:
                 _fail("limit", f"pattern exceeds {max_stitches} stitches", course.line)
+            if course.kind == "fold":
+                if consumed != produced or any(
+                    arity(op.kind) != (1, 1) for op, _ in _expand(course.operations)
+                ):
+                    _fail("semantic", "fold requires ordinary posts", course.line)
+                consumed *= 2
+            if not produced:
+                _fail("semantic", "empty course", course.line)
             parents = courses[-1].ids if courses else ()
             if consumed != len(parents):
                 _fail(
@@ -439,13 +533,17 @@ def compile(program: Program | str, *, max_stitches: int = MAX_STITCHES) -> Topo
                     f"declared {course.expected} stitches but produced {produced}",
                     course.line,
                 )
-            if flat:
+            direction = courses[-1].direction if courses else 1
+            if courses and (flat or course.turn):
                 parents = parents[::-1]
+                direction = -direction
             start = len(stitches)
             cursor = 0
             for op, path in _expand(course.operations):
-                width, outputs = _ARITY[op.kind]
+                width, outputs = arity(op.kind)
                 targets = parents[cursor : cursor + width]
+                if course.kind == "fold":
+                    targets = (*targets, parents[-1 - cursor])
                 cursor += width
                 for _ in range(outputs):
                     sid = len(stitches)
@@ -462,10 +560,12 @@ def compile(program: Program | str, *, max_stitches: int = MAX_STITCHES) -> Topo
                             op.column,
                             op.end_column,
                             path,
+                            course.foundation if index == 1 else post_type(op.kind),
+                            course.loop,
+                            op.color,
                         )
                     )
                     previous = sid
-            direction = -1 if flat and index % 2 == 0 else 1
             courses.append(
                 Course(
                     index,
@@ -482,7 +582,12 @@ def compile(program: Program | str, *, max_stitches: int = MAX_STITCHES) -> Topo
     for sewing in program.seams:
         left = _resolve(sewing.left, parts, sewing.line)
         right = _resolve(sewing.right, parts, sewing.line)
-        if sewing.left.part == sewing.right.part:
+        if sewing.internal:
+            if sewing.left.part != sewing.right.part or set(left) & set(right):
+                _fail(
+                    "semantic", "tie requires disjoint spans on one piece", sewing.line
+                )
+        elif sewing.left.part == sewing.right.part:
             _fail("semantic", "sew requires two different parts", sewing.line)
         if len(left) != len(right):
             _fail("semantic", "sewn spans must have equal lengths", sewing.line)

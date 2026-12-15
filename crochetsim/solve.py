@@ -5,6 +5,7 @@ from time import perf_counter
 
 import numpy as np
 from scipy.optimize import minimize
+from scipy.spatial import cKDTree
 from threadpoolctl import threadpool_limits
 
 from .assembly import align
@@ -22,6 +23,8 @@ class Loads:
     pins: tuple[int, ...] = ()
     displacements: dict = field(default_factory=dict)
     pressure: dict[str, float] = field(default_factory=dict)
+    stuffing: dict[str, float] = field(default_factory=dict)
+    contact_distance: float = 0.0
 
 
 @dataclass
@@ -67,7 +70,42 @@ def _unit(v):
     return v / np.maximum(1e-30, np.linalg.norm(v, axis=-1, keepdims=True))
 
 
-def _minimize(mesh, x, free, pressure, forces, seam_k, iters, tol):
+def _penalties(mesh, x, grad, loads, factor):
+    """Compression-only bulk fill and a sampled, frictionless contact penalty."""
+    fill = contact = 0.0
+    if loads.stuffing:
+        volumes = mesh.volumes(x)
+        for pi, part in enumerate(mesh.topology.parts):
+            if part.name not in loads.stuffing:
+                continue
+            target = loads.stuffing[part.name]
+            deficit = max(0.0, target - volumes[part.name])
+            pressure = factor * mesh.material.bulk_modulus * deficit / target
+            fill += 0.5 * pressure * deficit
+            faces = mesh.faces[mesh.face_parts == pi]
+            a, b, c = (x[faces] - x[faces[0, 0]]).transpose(1, 0, 2)
+            for ids, u, v in zip(faces.T, (b, c, a), (c, a, b)):
+                np.add.at(grad, ids, (-pressure / 6) * np.cross(u, v))
+    if loads.contact_distance:
+        # Edge neighbors already share a stretch energy. Exclude them from contact.
+        pairs = cKDTree(x).query_pairs(loads.contact_distance, output_type="ndarray")
+        if len(pairs):
+            keys = pairs[:, 0] * len(x) + pairs[:, 1]
+            i, j = pairs[~np.isin(keys, mesh.neighbor_keys)].T
+            diff = x[i] - x[j]
+            dist = np.linalg.norm(diff, axis=1)
+            overlap = loads.contact_distance - dist
+            stiffness = factor * mesh.material.contact_stiffness
+            contact = 0.5 * stiffness * np.dot(overlap, overlap)
+            force = (stiffness * overlap)[:, None] * _unit(diff)
+            np.add.at(grad, i, -force)
+            np.add.at(grad, j, force)
+    return fill, contact
+
+
+def _minimize(
+    mesh, x, free, pressure, forces, seam_k, iters, tol, loads=None, factor=1.0
+):
     """Scale lengths and energy so the tolerances have no hidden dependence on gauge."""
     mat = mesh.material
     w = mat.width
@@ -86,8 +124,12 @@ def _minimize(mesh, x, free, pressure, forces, seam_k, iters, tol):
             pressure,
             forces,
             mat,
+            mesh.rest_angles,
         )
-        return energies.sum() / scale, grad[free].ravel() * (w / scale)
+        total = energies.sum()
+        if loads is not None and (loads.stuffing or loads.contact_distance):
+            total += sum(_penalties(mesh, x, grad, loads, factor))
+        return total / scale, grad[free].ravel() * (w / scale)
 
     if not np.any(free):
         return 0, "All vertices prescribed"
@@ -128,7 +170,7 @@ def _extend(x, mesh, strip, previous, rng, spiral):
     out = _unit(np.cross(N, tangents))
     # The perturbation breaks planar stationary points. The optimizer is free to undo it.
     tilt = 0.24 + rng.normal(0, 0.045, len(V))
-    projected = V + mesh.material.height * (
+    projected = V + strip.rise * (
         np.cos(tilt[:, None]) * out - np.sin(tilt[:, None]) * N
     )
     s = strip.sample
@@ -155,7 +197,9 @@ def _initialize(mesh, seed):
             if s.kind == "chain":
                 x[s.upper, 0] = (np.arange(len(s.upper)) - (len(s.upper) - 1) / 2) * w
                 continue
-            if s.kind == "mr":
+            if s.kind == "oval":
+                x[s.start : s.stop, :2] = s.oval_xy
+            elif s.kind == "mr":
                 n = len(s.upper) - 1
                 t = -np.arange(n) * (2 * np.pi / n)
                 x[s.upper[:-1], :2] = (
@@ -184,19 +228,20 @@ def _initialize(mesh, seed):
             elif part.mode == "flat":
                 curve = x[s.lower]
                 x[s.upper, 0] = (np.arange(len(s.upper)) - (len(s.upper) - 1) / 2) * w
-                x[s.upper, 1] = curve[:, 1].mean() + h
+                x[s.upper, 1] = curve[:, 1].mean() + s.rise
                 if (
                     len(s.upper) == len(s.lower)
                     and np.all(curve[:, 2] == 0)
                     and all(
                         mesh.topology.stitches[k].kind == "sc"
+                        and mesh.topology.stitches[k].loop == "both"
                         for k in part.courses[row].ids
                     )
                 ):
                     continue
                 x[s.upper, 2] = rng.normal(0, 0.015 * h, len(s.upper))
             else:
-                _extend(x, mesh, s, strips[row - 1], rng, spiral)
+                _extend(x, mesh, s, strips[row - 1], rng, spiral and s.kind != "fold")
 
             # Last three courses can move. Include all adjacent hinges, even those
             # opposite the inner fixed edge of the band.
@@ -209,6 +254,7 @@ def _initialize(mesh, seed):
                 basis=mesh.basis[f],
                 hinges=mesh.hinges[active],
                 weights=mesh.weights[active],
+                rest_angles=mesh.rest_angles[active],
                 seam_edges=mesh.seam_edges[:0],
             )
             free = np.zeros(len(x), bool)
@@ -273,6 +319,13 @@ def _loads(mesh, loads):
         forces[i] += _vector(force)
     pressure = np.zeros(len(mesh.faces))
     closed = {p.name: i for i, p in enumerate(mesh.topology.parts) if p.cinched}
+    if not np.isfinite(loads.contact_distance) or loads.contact_distance < 0:
+        raise ModelError("Contact distance must be finite and nonnegative")
+    for name, target in loads.stuffing.items():
+        if name not in closed or not np.isfinite(target) or target <= 0:
+            raise ModelError(
+                "Stuffing requires a cinched piece and positive finite volume"
+            )
     for name, value in loads.pressure.items():
         if name not in closed or not np.isfinite(value) or value < 0:
             raise ModelError(
@@ -373,6 +426,10 @@ def simulate(
     mat = mesh.material
     loads = loads or Loads()
     free, delta, forces, pressure = _loads(mesh, loads)
+    checked = pressure.copy()
+    for pi, part in enumerate(mesh.topology.parts):
+        if part.name in loads.stuffing:
+            checked[mesh.face_parts == pi] = 1.0
     timings = {"mesh": perf_counter() - start}
     warnings = []
     elapsed_check = 0.0
@@ -385,7 +442,7 @@ def simulate(
                 len(mesh.topology.parts) > 1
                 or poses
                 or not free.all()
-                or np.any(pressure)
+                or np.any(checked)
             ):
                 _minimize(
                     mesh,
@@ -414,14 +471,15 @@ def simulate(
         timings["initialization"] = perf_counter() - t
         ref = x.copy()
         t = perf_counter()
-        if np.any(pressure):
-            _check_pressure(mesh, x, pressure, intersections(x, mesh.faces))
+        if np.any(checked):
+            _check_pressure(mesh, x, checked, intersections(x, mesh.faces))
             elapsed_check += perf_counter() - t
         factors = (
             (0.1, 0.4, 1.0)
             if (
                 len(mesh.seam_edges)
-                or np.any(pressure)
+                or loads.contact_distance
+                or np.any(checked)
                 or np.any(delta)
                 or np.any(forces)
             )
@@ -441,18 +499,20 @@ def simulate(
                 mat.seam_stiffness * factor,
                 max_iterations if factor == 1 else min(160, max_iterations),
                 tolerance if factor == 1 else tolerance * 5,
+                loads,
+                factor,
             )
             cumulative += steps
             if not np.isfinite(x).all():
                 raise ModelError("Numerical failure, non-finite vertex coordinates")
-            if np.any(pressure) and factor != 1.0:
+            if np.any(checked) and factor != 1.0:
                 check = perf_counter()
-                _check_pressure(mesh, x, pressure, intersections(x, mesh.faces))
+                _check_pressure(mesh, x, checked, intersections(x, mesh.faces))
                 elapsed_check += perf_counter() - check
         timings["solve"] = perf_counter() - t - elapsed_check
     t = perf_counter()
     hits = intersections(x, mesh.faces)
-    _check_pressure(mesh, x, pressure, hits)
+    _check_pressure(mesh, x, checked, hits)
     timings["intersections"] = elapsed_check + perf_counter() - t
     energies, g, strain, angles = evaluate(
         x,
@@ -465,7 +525,9 @@ def simulate(
         pressure,
         forces,
         mat,
+        mesh.rest_angles,
     )
+    fill, contact = _penalties(mesh, x, g, loads, 1.0)
     residual = float(np.abs(g[free]).max(initial=0.0))
     unbalanced = -g
     unbalanced[~free] = 0.0
@@ -480,7 +542,7 @@ def simulate(
         )
     if area_ratio.min() < 0.25:
         warnings.append("Compressed triangles in numerical guard region")
-    if np.any(pressure) and np.any((area_ratio < 0.25) & (pressure > 0)):
+    if np.any(checked) and np.any((area_ratio < 0.25) & (checked > 0)):
         raise ModelError("Collapsed pressure surface")
     converged = (
         residual <= tolerance
@@ -495,6 +557,10 @@ def simulate(
             map(float, energies),
         )
     )
+    if loads.stuffing:
+        terms["stuffing"] = float(fill)
+    if loads.contact_distance:
+        terms["contact"] = float(contact)
     d = Diagnostics(
         bool(converged),
         message,

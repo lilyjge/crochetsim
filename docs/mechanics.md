@@ -10,7 +10,7 @@ The compiler preserves hook order separately from the loops into which a stitch 
 
 ## From instructions to rest geometry
 
-Each course replaces a frontier of available top edges. A tile takes $m$ consecutive edges and produces $n$. The three supported pairs are $(1,1)$, $(1,2)$ and $(2,1)$. For stitch width $w$ and row height $h$, use local bottom vertices $(iw,0)$ and top vertices $(jw+d,q)$ with
+Each course replaces a frontier of available top edges. A tile takes $m$ consecutive edges and produces $n$. The original tiles use $(1,1)$, $(1,2)$ and $(2,1)$. For stitch width $w$ and row height $h$, use local bottom vertices $(iw,0)$ and top vertices $(jw+d,q)$ with
 
 $$
 d=(m-n)w/2,\qquad q=\sqrt{h^2-d^2}.
@@ -20,7 +20,7 @@ Thus shared course segments have length $w$ and both side lengths are $h$. This 
 
 Turned strips reverse the correspondence to the previous course. Joined courses share their first and last vertex. A spiral carries the tip and an extra side across each round marker. Its first new edge begins at the old tip and the new tip connects back to the first vertex of the new frontier. This is one continuous strip without a periodic weld. The foundation fan uses $N$ sectors with sides $h,h,w$ and an extra triangular transition with sides $w,w,h$ for spirals. The pole defect is $2\pi-2N\arcsin(w/(2h))$. This explains why a six-stitch fan with equal pitch is locally flat. The transition is an approximation that can perturb nearby curvature.
 
-`cinch` uses a reversed fan and, for spirals, a triangle across the working side. Two final spiral stitches can close with the triangle alone. All cap and transition faces are labeled. A large cinch can induce large strains. There is no force from a literal drawstring. The compiler accepts more programs than the mesh supports, including an isolated chain or very small ring. The shell requires at least three starting stitches on a ring, at least three active edges in a joined round and at least two in a spiral. It rejects collapsed tiles, incompatible metrics, bad winding and nonmanifold incidence. Shaping and rings require $h>w/2$, with $h<2w$ for the spiral transition.
+`cinch` uses a reversed fan and, for spirals, a triangle across the working side. Two final spiral stitches can close with the triangle alone. All cap and transition faces are labeled. A large cinch can induce large strains. There is no force from a literal drawstring. The compiler accepts more programs than the mesh supports, including an isolated chain or very small ring. The shell requires at least three starting stitches on a ring, at least three active edges in a joined round and at least two in a spiral. It rejects collapsed tiles, bad winding and nonmanifold incidence. Shaping and rings require $h>w/2$, with $h<2w$ for the spiral transition.
 
 ## Potential and gradient
 
@@ -51,7 +51,7 @@ For the gradient, take the symmetric stress resultant with diagonal entries $k_c
 
 Green strain alone has bounded cost at collapse. For area ratio $J=\Vert F_1\times F_2\Vert<J_0=0.25$, add $A\max(k_c,k_w)J_0[J-J_0-J_0\log(J/J_0)]$ to the reported stretch energy. This numerical guard is zero with zero slope at activation. Its norm is regularized only at machine scale. It does not guarantee injectivity. Guard activation is a warning and disqualifies affected pressure faces.
 
-Each interior edge gets an initially flat hinge inspired by [Grinspun et al., Discrete Shells](https://multires-1.cms.caltech.edu/pubs/ds.pdf). With signed dihedral $\theta$, reference length $\ell$ and adjacent reference areas $A_1,A_2$, the convention here is
+By default each interior edge gets an initially flat hinge inspired by [Grinspun et al., Discrete Shells](https://multires-1.cms.caltech.edu/pubs/ds.pdf). With signed dihedral $\theta$, reference length $\ell$ and adjacent reference areas $A_1,A_2$, the convention here is
 
 $$
 U_b=\tfrac12 B\frac{3\ell^2}{2(A_1+A_2)}\theta^2 .
@@ -75,3 +75,15 @@ Convergence establishes approximate first-order stationarity only. It does not e
 [CrochetBench](https://github.com/Peiyu-Georgia-Li/crochetBench) Task D uses CrochetPARADE programs and compiler checks. Its [paper](https://aclanthology.org/2026.acl-long.604.pdf) describes why a single reference program is insufficient. For future comparisons, keep the original project identifier, dialect version and source. Translate a supplied executable program into typed parts, operations and explicit attachment references. For example `ring` followed by `sc6inc` maps to `mr 6`, and subsequent `sc2inc` and `sc2tog` map to `inc` and `dec` when their input order agrees. Explicit markers, skipped positions, arbitrary jumps, custom stitches or partial courses need separate handling. Do not silently drop them or infer a program from prose. Report unsupported translations separately from native errors and retain upstream verification results separately.
 
 This package includes no upstream interpreter, pattern collection or benchmark evaluator. The [CrochetPARADE manual](https://github.com/stassev/CrochetPARADE/blob/main/Manual.md) distinguishes GPLv3 implementation code from its CC BY-NC-SA manual. CrochetBench labels its dataset CC BY-NC 4.0 and its own code MIT. Check individual sources and permissions before redistributing translated patterns.
+
+## Extended stitches and optional loads
+
+The height ratios `hdc_ratio`, `dc_ratio`, `tr_ratio` and `slst_ratio` default to 1.5, 2, 3 and 0.4 times the single-crochet height. These are uncalibrated hypotheses. Width and elastic moduli stay fixed. Per-tile charts retain each stitch's preferred height. At changes of height the neighboring charts can prefer different lengths for their shared side. Both contribute strain and their squared lengths are averaged for the hinge weight. For wider fans, cap the magnitude of the offset **inside the square root** at half a stitch width, retaining the full horizontal offset. This keeps the triangle heights positive at ordinary gauge. Spiral transition triangles and closing caps use the base gauge.
+
+An oval has two parallel bands sharing a central spine with three fan sectors at each end. A fold ties opposite edge midpoints and extends the first half of the rim with an open strip. No material is cut or welded. The two insertion legs share a crown in the renderer. The second layer couples through the springs. Loop-only work replaces the flat hinge angle at each insertion edge by +π/4 for BLO and −π/4 for FLO, multiplied by the course direction. The energy uses the squared difference from this rest angle. Diagnostics keep the actual signed angle in radians. Yarn wraps, slip-stitch crowns and insertion offsets are illustrative.
+
+`Loads(stuffing={"body": V0})` adds compression energy K max(0, V0 − V)² / (2 V0) in joules. The target volume V0 is in m³ and `Material.bulk_modulus` defaults to 500 Pa. Its derivative gives outward pressure only below target volume. The existing cinch, positive-volume and intersection checks apply. Uniform pressure, when supplied, is additional. Sewn open pieces cannot hold fill.
+
+`Loads(contact_distance=d)` adds a frictionless spring penalty k max(0, d − r)² / 2 per unordered pair of vertices at distance r without a shared mesh edge, including pairs on different parts. Distances are in metres, `contact_stiffness` defaults to 80 N/m, and zero distance setting disables contact. A spatial tree finds nearby pairs at each objective evaluation. Exact coincidences have no unique normal and use zero force. This sampled approximation can miss face crossings, can compete with seam springs and does not prevent tunneling. Inspect intersections separately. Both optional penalties ramp with the load stages and default to off.
+
+A constant-width flat strip whose first and last rows are tied in matching order can wrap around a support. When each worked row has a seam at the same side, its seed follows the ordered anchor path, smoothed once with weights (¼, ½, ¼). The strip width initially follows the path's area normal. This changes the initial guess only. Explicit poses override it.

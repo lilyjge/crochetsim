@@ -56,6 +56,7 @@ def _evaluate(
     kw,
     ks,
     bending,
+    rest_angles,
 ):
     energy = np.zeros(6)
     g = -forces.copy()
@@ -126,6 +127,7 @@ def _evaluate(
         length = sqrt(l2)
         theta = atan2(_dot(e, _cross(left, right)) / length, _dot(left, right))
         angles[i] = theta
+        theta -= rest_angles[i]
         moment = bending * weights[i] * theta
         energy[2] += 0.5 * moment * theta
         # Opposite-vertex gradients follow each face normal. The other
@@ -152,7 +154,17 @@ def _evaluate(
 
 
 def evaluate(
-    x, faces, basis, hinges, weights, seam_edges, stiffness, pressure, forces, material
+    x,
+    faces,
+    basis,
+    hinges,
+    weights,
+    seam_edges,
+    stiffness,
+    pressure,
+    forces,
+    material,
+    rest_angles=None,
 ):
     """Return energies [J], gradient [N], Green strains and hinge angles [rad].
 
@@ -175,4 +187,5 @@ def evaluate(
         material.wale_stiffness,
         material.shear_stiffness,
         material.bending,
+        np.zeros(len(hinges)) if rest_angles is None else rest_angles,
     )

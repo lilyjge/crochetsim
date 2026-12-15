@@ -35,6 +35,19 @@ def _arguments(argv):
             metavar="PART=PA",
             help="internal pressure in pascals, repeat for separate cinched pieces",
         )
+        cmd.add_argument(
+            "--stuffing",
+            action="append",
+            default=[],
+            metavar="PART=M3",
+            help="target fill volume in cubic metres",
+        )
+        cmd.add_argument(
+            "--contact-distance",
+            type=float,
+            default=0.0,
+            help="vertex contact distance in metres",
+        )
         if name == "render":
             cmd.add_argument(
                 "-o", "--output", type=Path, required=True, help="PNG path"
@@ -55,12 +68,12 @@ def _arguments(argv):
     return parser.parse_args(argv)
 
 
-def _pressure(items):
+def _pressure(items, option="--pressure PART=PA"):
     pressures = {}
     for item in items:
         part, _, value = item.partition("=")
         if not part or not value or part in pressures:
-            raise ValueError("Expected one --pressure PART=PA per cinched piece")
+            raise ValueError(f"Expected one {option} per cinched piece")
         pressures[part] = float(value)
     return pressures
 
@@ -76,7 +89,11 @@ def _simulate(args, topology, source, report):
     paths = [path.resolve() for path in paths if path is not None]
     if len(set(paths)) != len(paths):
         raise ValueError("Input, geometry, PNG and buffer paths must be distinct")
-    loads = Loads(pressure=_pressure(args.pressure))
+    loads = Loads(
+        pressure=_pressure(args.pressure),
+        stuffing=_pressure(args.stuffing, "--stuffing PART=M3"),
+        contact_distance=args.contact_distance,
+    )
     result = simulate(
         topology, loads=loads, seed=args.seed, max_iterations=args.max_iterations
     )
@@ -84,6 +101,8 @@ def _simulate(args, topology, source, report):
     report.update(
         seed=result.seed,
         pressure_pa=loads.pressure,
+        stuffing_m3=loads.stuffing,
+        contact_distance_m=loads.contact_distance,
         converged=d.converged,
         message=d.message,
         iterations=d.iterations,

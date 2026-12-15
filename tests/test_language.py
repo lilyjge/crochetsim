@@ -172,7 +172,7 @@ def test_invalid_seams(sew):
         ("part a spiral\nmr 6\nround (sc inc*3", "syntax", 3),
         ("part a spiral\nmr 6\nround ()*5", "syntax", 3),
         ("part a spiral\nmr 6\nround 3sc*2", "syntax", 3),
-        ("part a spiral\nmr 6\nround 6dc", "unsupported", 3),
+        ("part a spiral\nmr 6\nround 6bobble", "unsupported", 3),
         ("part a filet", "unsupported", 1),
         ("part a spiral\nmr 6\nround ((sc)*10000)*10000", "limit", 3),
         ("part a spiral\nmr 6\nround " + "(" * 33 + "6sc" + ")*1" * 33, "limit", 3),

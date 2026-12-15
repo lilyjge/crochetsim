@@ -23,7 +23,7 @@ sew ear[1,1..4] to body[3,8..5]
 
 ## Courses and loops
 
-Course 1 is the foundation. Each later course must consume **all** top loops of its predecessor exactly once, in order. An increase uses its one input once and creates two new loops. A decrease takes two consecutive inputs in working order. The optional `= N` checks the number of output loops.
+Course 1 is the foundation. Each later course must consume **all** top loops of its predecessor exactly once. A fold pairs opposite ends of the frontier. An increase uses its one input once and creates two new loops. A decrease takes two consecutive inputs in working order. The optional `= N` checks the number of output loops.
 
 | Statement or operation | Inputs | Outputs | Meaning |
 | --- | ---: | ---: | --- |
@@ -34,13 +34,46 @@ Course 1 is the foundation. Each later course must consume **all** top loops of 
 | `dec` | 2 | 1 | Single crochet two together. |
 
 - `part name flat` starts with `chain N`, followed by `row` statements. Each row turns, starting at the previous course's last loop. Any extra chain used for turning is implicit and has no ID. A chain of eight supports a first row of eight single crochets.
-- `part name spiral` starts with `mr N`, followed by `round` statements. Round boundaries are counting markers on one continuous path.
+- `part name spiral` starts with `mr N` or `oval N`, followed by `round` statements. Round boundaries are counting markers on one continuous path.
 - `part name joined` uses the same count rules. Each course closes back on its first loop before beginning the next round. Joining and lifting motions are implicit. They produce no active loops. The mesh distinguishes joined rings from a continuous spiral.
 - `finish` leaves the last course open, as does starting the next part or reaching the end of the program. `cinch` closes the final boundary of a spiral or joined piece. The closure has no extra stitch ID.
 
 Use `3sc` or `sc*3` for three single crochets and `(sc inc)*3` for the six operations in three repeats. Groups can nest. For example, `((sc inc)*2 2sc)*3` consumes 18 loops and produces 24. Multipliers are positive integers. Each group needs a postfix multiplier. A repeat stays within one course. Each loop is addressed in the order it was made, even when the next row turns.
 
 Sewing follows all part declarations. Each endpoint uses `name[course,first..last]` or `name[course,index]`. Course and stitch indices start at one. Ranges are inclusive and reversible, with no wrapping. The two lists must have equal length, on different pieces. The first stitch on the left is paired with the first on the right and so on. Repeating a pair, even in reverse, is an error. For automatic initial placement the left piece is the child and the right is its support. Sewing connects existing loops without changing their IDs or parent links.
+
+## Mixed stitches and assembly
+
+The [dish example](../examples/mixed.crochet) combines US stitch names, colors, a loop-only turn and a slip-stitch rim.
+
+```text
+part dish joined
+mr 12dc @d37c57
+round dc_inc*12@d37c57 = 24
+round (dc@d37c57 dc_inc@f2cd89)*12 = 36
+round 36hdc@39867b blo = 36
+round 36sc@39867b turn = 36
+round 36slst@f2cd89
+finish
+```
+
+- `sc`, `hdc` (half double), `dc` (double), `tr` (treble) and `slst` (slip stitch) each consume and produce one loop. The optional post after a magic-ring count defaults to sc. A very short post such as slst may fail the shell's fan height requirement.
+- `inc3` works three single crochets into one loop. `3inc` makes three separate two-way increases. `dec4` works four inputs together. The arity suffix is an integer of at least two. Prefix shaping with `sc_`, `hdc_`, `dc_` or `tr_` for that post type. For example, `row dc_inc3 hdc_dec` consumes three loops and produces four. The stitch limit still applies.
+- Append `@RRGGBB` to a foundation or individual operation after its multiplier. The color applies to that operation's outputs only, including each occurrence inside repeated groups. Uncolored stitches use the default teal. An explicit renderer palette overrides the program.
+- Append `blo` or `flo` to a row or round for back- or front-loop-only insertion. Append `turn` on a joined round to reverse the working direction **before** that round. Subsequent rounds keep that direction until another turn. Order modifiers as in `round 12sc blo turn = 12`.
+- `oval 20` makes a 20-stitch first perimeter around an implicit spine. Use an even perimeter of at least eight. The two semicircular ends have three stitches each. The first stitch finishes one end, followed by seven straight stitches in this example.
+- `fold 3sc` finishes a six-loop tube with a row through pairs (1,6), (2,5), (3,4). Only one-to-one posts are allowed in this final course. Leave the folded piece uncinched. Its surface remains open for pressure checks.
+- `tie wall[1,1..4] to wall[9,1..4]` draws together disjoint spans of the same piece. Like `sew`, it comes after all parts. It supplies midpoint springs without a new row of stitches.
+
+```text
+part wing spiral
+oval 10
+round 10sc
+fold 5sc
+finish
+```
+
+A compiled stitch exposes `post`, `loop` and optional hexadecimal `color` in addition to its operation `kind`. A magic-ring stitch retains kind `mr`.
 
 ## Python and source correspondence
 
@@ -85,4 +118,4 @@ Parsed operations and their stitches carry a one-based, exclusive `end_column`. 
 
 Repeats are counted before expansion. The default limit is 200,000 output stitches across all pieces. Set `max_stitches` on `validate` or `compile` to change it. Nesting is limited to 32 groups and integers to nine significant digits. No expressions or external code are evaluated.
 
-Executable validity covers the construction rules above. A valid prefix can have no surface yet, for example a foundation chain alone. The shell can also reject short rings or incompatible dimensions. Geometry, solver convergence, and real-world feasibility require separate checks. This language omits short rows, explicit turning chains, arbitrary attachment jumps, and loop-only or taller stitches.
+Executable validity covers the construction rules above. A valid prefix can have no surface yet, for example a foundation chain alone. The shell can also reject short rings or incompatible dimensions. Geometry, solver convergence, and real-world feasibility require separate checks. Short rows, explicit turning chains, arbitrary attachment jumps, surface embroidery and puff stitches remain unsupported.

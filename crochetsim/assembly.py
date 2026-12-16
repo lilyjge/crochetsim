@@ -8,6 +8,8 @@ from collections.abc import Mapping
 
 import numpy as np
 
+from .orientation import tangent
+
 
 def _pose(name, value):
     matrix = np.asarray(value)
@@ -104,7 +106,25 @@ def _place(mesh, xyz, part, name, pairs, warnings):
     point = s[0] <= 1e-12 * len(a) * scale**2
     # A shallow arc is just as rotation-sensitive as a straight line.
     # Its tiny curvature can flip a whole part when the growth seed changes.
-    if point or s[1] <= 0.025 * s[0]:
+    angle = next(
+        (
+            seam.angle
+            for seam in mesh.topology.seams
+            if seam.angle is not None and list(seam.pairs) == pairs
+        ),
+        None,
+    )
+    if angle is not None:
+        child, weak_child = _frame(
+            tangent(source, xyz), xyz[part].mean(axis=0) - origin
+        )
+        parent, weak_parent = _frame(tangent(target, xyz), outward)
+        if weak_child or weak_parent:
+            warnings.append(f"{name}: ambiguous angle frame, used a fallback axis")
+        theta = np.deg2rad(angle)
+        co, si = np.cos(theta), np.sin(theta)
+        rotation = parent @ np.array([[1, 0, 0], [0, co, -si], [0, si, co]]) @ child.T
+    elif point or s[1] <= 0.025 * s[0]:
         # SVD determines only a line here. Complete the frame locally so a
         # LAPACK-dependent null space cannot decide which side the part is on.
         if point:
@@ -160,7 +180,10 @@ def _point_bridges(topo, by_child, poses):
         return seen
 
     bridges = []
+    angled = {pair for s in topo.seams if s.angle is not None for pair in s.pairs}
     for (first, second), pairs in links.items():
+        if pairs[0] in angled:
+            continue
         if len(pairs) != 1 or min(len(neighbors[first]), len(neighbors[second])) < 2:
             continue
         a, b = pairs[0]

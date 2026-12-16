@@ -55,6 +55,12 @@ def _arguments(argv):
             default=0.0,
             help="vertex contact distance in metres",
         )
+        cmd.add_argument(
+            "--surface-distance",
+            type=float,
+            default=0.0,
+            help="shell contact clearance in metres (zero disables)",
+        )
         if name == "render":
             cmd.add_argument(
                 "-o", "--output", type=Path, required=True, help="PNG path"
@@ -103,6 +109,7 @@ def _simulate(args, topology, source, report):
             name: ml * 1e-6
             for name, ml in _pressure(args.fiberfill, "--fiberfill PART=ML").items()
         },
+        surface_distance=args.surface_distance,
         contact_distance=args.contact_distance,
     )
     result = simulate(
@@ -116,6 +123,7 @@ def _simulate(args, topology, source, report):
         fiberfill_m3=loads.fiberfill,
         fill_volumes_m3=d.fill_volumes,
         fill_pressures_pa=d.fill_pressures,
+        surface_distance_m=loads.surface_distance,
         contact_distance_m=loads.contact_distance,
         converged=d.converged,
         message=d.message,

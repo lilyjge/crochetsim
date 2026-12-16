@@ -119,3 +119,20 @@ Parsed operations and their stitches carry a one-based, exclusive `end_column`. 
 Repeats are counted before expansion. The default limit is 200,000 output stitches across all pieces. Set `max_stitches` on `validate` or `compile` to change it. Nesting is limited to 32 groups and integers to nine significant digits. No expressions or external code are evaluated.
 
 Executable validity covers the construction rules above. A valid prefix can have no surface yet, for example a foundation chain alone. The shell can also reject short rings or incompatible dimensions. Geometry, solver convergence, and real-world feasibility require separate checks. Short rows, explicit turning chains, arbitrary attachment jumps, surface embroidery and puff stitches remain unsupported.
+
+## Attachment angles
+
+Use an optional signed integer angle in degrees on a `sew` line.
+
+```text
+part panel flat
+chain 4
+row 4sc
+row 4sc
+part flap flat
+chain 4
+row 4sc
+sew flap[1,1..4] to panel[2,4..1] angle -45
+```
+
+The left piece is the child. Zero aims its center outward along the parent surface normal. Positive angles follow the right-hand rule about the direction from the first to last parent anchor. A single anchor uses its directed top edge. Reversing a span changes the axis. Omit the angle to leave the original midpoint springs alone. The [angle spring](mechanics.md#sewing-angle) is a preference, so loads can move the child away from the specified angle. Use it for a flap, wing or other directional attachment. Avoid symmetric closed rims where the direction can be undefined. Values outside −180 to 180, fractions and angles on `tie` are invalid.

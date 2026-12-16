@@ -51,11 +51,12 @@ LEGENDS = {
 class _Solve(QThread):
     """Do not block the editor's event loop during initialization or solving."""
 
-    def __init__(self, source, material, fill=""):
+    def __init__(self, source, material, fill="", surface_mm=0.0):
         super().__init__()
         self.source = source
         self.material = material
         self.fill = fill
+        self.surface_mm = surface_mm
 
     def run(self):
         try:
@@ -68,7 +69,7 @@ class _Solve(QThread):
             self.outcome = simulate(
                 compile(self.source),
                 material=self.material,
-                loads=Loads(fiberfill=volumes),
+                loads=Loads(fiberfill=volumes, surface_distance=self.surface_mm * 1e-3),
             )
         except Exception as error:  # noqa: BLE001 - return all worker errors to the UI
             self.outcome = error
@@ -209,6 +210,7 @@ class Workbench(QWidget):
         self.pitch = control("Stitch width (mm)", material.width * 1000, 0.25, 0.01)
         self.height_mm = control("Row height (mm)", material.height * 1000, 0.25, 0.01)
         self.bending = control("Bending (µN·m)", material.bending * 1e6, 5, 0)
+        self.surface = control("Surface clearance (mm)", 0, 0.1, 0)
         self.fill = QLineEdit()
         self.fill.setPlaceholderText("body=65 head=95")
         self.fill.setToolTip(
@@ -287,7 +289,9 @@ class Workbench(QWidget):
         )
         self.view.setText("Solving…")
         self.inputs.setEnabled(False)
-        self.worker = _Solve(self.editor.toPlainText(), material, self.fill.text())
+        self.worker = _Solve(
+            self.editor.toPlainText(), material, self.fill.text(), self.surface.value()
+        )
         self.worker.finished.connect(self._complete)
         self.worker.start()
 

@@ -132,3 +132,5 @@ print(d.converged, d.max_residual, len(d.intersections))
 ```
 
 The Python API uses cubic metres of uncompressed filling. Each key names a cinched piece or a fully sewn round rim. The sample uses 65 and 95 mL. `fill_volumes` includes virtual closures in m³. `result.volumes` continues to report only cinched parts. `fill_pressures` gives the bulk contribution in Pa. The energy in J also includes local compression. Choose either `stuffing` or `fiberfill` per piece. See [chamber assumptions](mechanics.md#fiberfill-chambers).
+
+Use `Loads(surface_distance=0.0003)` for 0.3 mm of [surface clearance](mechanics.md#surface-clearance). Set `Sew.angle` to signed integer degrees for a soft [attachment angle](language.md#attachment-angles). Both options default to disabled.

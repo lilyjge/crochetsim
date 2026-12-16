@@ -110,6 +110,7 @@ class Sew:
     right: Span
     line: int = 1
     internal: bool = False
+    angle: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,6 +160,7 @@ class Part:
 class Seam:
     pairs: tuple[tuple[int, int], ...]
     line: int
+    angle: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -365,7 +367,15 @@ def parse(text: str) -> Program:
             line.take()
             left = line.span()
             line.take("to")
-            seams.append(Sew(left, line.span(), number, command == "tie"))
+            right = line.span()
+            angle = None
+            if command == "sew" and line.word == "angle":
+                line.take()
+                sign = line.take() if line.word in ("+", "-") else ""
+                if not re.fullmatch("[0-9]{1,3}", line.word):
+                    line.fail("expected integer angle in degrees")
+                angle = int(sign + line.take())
+            seams.append(Sew(left, right, number, command == "tie", angle))
         elif command in (
             "mr",
             "chain",
@@ -597,7 +607,13 @@ def compile(program: Program | str, *, max_stitches: int = MAX_STITCHES) -> Topo
             if pair in seen:
                 _fail("semantic", "duplicate sewn pair", sewing.line)
             seen.add(pair)
-        seams.append(Seam(pairs, sewing.line))
+        if sewing.angle is not None and (
+            sewing.internal or type(sewing.angle) is not int or abs(sewing.angle) > 180
+        ):
+            _fail(
+                "semantic", "sew angle must be an integer from -180 to 180", sewing.line
+            )
+        seams.append(Seam(pairs, sewing.line, sewing.angle))
     return Topology(tuple(parts.values()), tuple(stitches), tuple(seams))
 
 

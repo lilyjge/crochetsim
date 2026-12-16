@@ -61,3 +61,5 @@ crochetsim workbench examples/sewn.crochet
 ```
 
 In the workbench, enter `body=65 head=95` in **Fiberfill (mL)** and click **Run**. Clear the field to remove fill. The headless commands accept one `--fiberfill PART=ML` per chamber. This input specifies free fill volume. The JSON fields `fiberfill_m3`, `fill_volumes_m3` and `fill_pressures_pa` give the target, achieved volume and bulk pressure in SI units. The earlier `--stuffing` flag continues to take cubic metres.
+
+For optional vertex–triangle and edge–edge repulsion, pass `--surface-distance 0.0003` to `simulate` or `render`. The equivalent workbench setting is **Surface clearance (mm)** at 0.3. Zero disables the penalty. Inspect convergence and intersections separately. See [surface clearance](mechanics.md#surface-clearance).

@@ -10,10 +10,12 @@ from threadpoolctl import threadpool_limits
 
 from .assembly import _join_groups, align, closure_edges
 from .conditioning import AssemblyCoordinates
+from .contact import SurfaceContact
 from .energy import evaluate
 from .fill import chambers
 from .language import Topology
 from .mesh import Material, Mesh, ModelError, make_mesh
+from .orientation import SewingAngle
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,7 @@ class Loads:
     stuffing: dict[str, float] = field(default_factory=dict)
     contact_distance: float = 0.0
     fiberfill: dict[str, float] = field(default_factory=dict)
+    surface_distance: float = 0.0
 
 
 @dataclass
@@ -119,7 +122,7 @@ def _minimize(
     tol,
     loads=None,
     factor=1.0,
-    fillers=(),
+    potentials=(),
 ):
     """Scale lengths and energy so the tolerances have no hidden dependence on gauge."""
     mat = mesh.material
@@ -156,8 +159,8 @@ def _minimize(
         total = energies.sum()
         if loads is not None and (loads.stuffing or loads.contact_distance):
             total += sum(_penalties(mesh, x, grad, loads, factor))
-        for chamber in fillers:
-            total += chamber.apply(x, grad, factor)
+        for potential in potentials:
+            total += potential.apply(x, grad, factor)
         g = grad[free]
         if coords:
             g = coords.gradient(g)
@@ -352,7 +355,10 @@ def _loads(mesh, loads):
         forces[i] += _vector(force)
     pressure = np.zeros(len(mesh.faces))
     closed = {p.name: i for i, p in enumerate(mesh.topology.parts) if p.cinched}
-    if not np.isfinite(loads.contact_distance) or loads.contact_distance < 0:
+    if any(
+        not np.isfinite(d) or d < 0
+        for d in (loads.contact_distance, loads.surface_distance)
+    ):
         raise ModelError("Contact distance must be finite and nonnegative")
     for name, target in loads.stuffing.items():
         if name not in closed or not np.isfinite(target) or target <= 0:
@@ -462,6 +468,13 @@ def simulate(
     if loads.stuffing.keys() & loads.fiberfill.keys():
         raise ModelError("Use one stuffing model per part")
     fillers = chambers(mesh, loads.fiberfill)
+    extras = [
+        ("sewing_angle", SewingAngle(mesh, s))
+        for s in mesh.topology.seams
+        if s.angle is not None
+    ]
+    if loads.surface_distance:
+        extras.append(("surface_contact", SurfaceContact(mesh, loads.surface_distance)))
     # Point links allow free rotation. With no external references, choose
     # their orientation again once the connected pieces have relaxed.
     groups = (
@@ -469,6 +482,7 @@ def simulate(
         if free.all()
         and not poses
         and not np.any(forces)
+        and not extras
         and not loads.contact_distance
         else None
     )
@@ -544,6 +558,7 @@ def simulate(
             (0.1, 0.4, 1.0)
             if (
                 len(mesh.seam_edges)
+                or extras
                 or fillers
                 or loads.contact_distance
                 or np.any(checked)
@@ -579,7 +594,7 @@ def simulate(
                 tolerance if factor == 1 else tolerance * 5,
                 loads,
                 factor,
-                fillers,
+                (*fillers, *(term for _, term in extras)),
             )
             cumulative += steps
             if groups and factor == 1.0:
@@ -613,6 +628,9 @@ def simulate(
     )
     fill, contact = _penalties(mesh, x, g, loads, 1.0)
     fiber_energy = sum(c.apply(x, g, 1.0) for c in fillers)
+    extra_energy = {}
+    for name, term in extras:
+        extra_energy[name] = extra_energy.get(name, 0.0) + term.apply(x, g, 1.0)
     residual = float(np.abs(g[free]).max(initial=0.0))
     unbalanced = -g
     unbalanced[~free] = 0.0
@@ -633,7 +651,7 @@ def simulate(
         residual <= tolerance
         and area_ratio.min() > 1e-8
         and np.all(np.isfinite(energies))
-        and np.isfinite(fiber_energy + fill + contact)
+        and np.isfinite(fiber_energy + fill + contact + sum(extra_energy.values()))
     )
     if not converged:
         warnings.append("Equilibrium tolerance or mesh quality check failed")
@@ -643,6 +661,7 @@ def simulate(
             map(float, energies),
         )
     )
+    terms.update(extra_energy)
     if fillers:
         terms["fiberfill"] = fiber_energy
         for chamber in fillers:

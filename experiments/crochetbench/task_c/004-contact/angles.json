@@ -1,0 +1,13 @@
+{
+  "sha256": "21d42dacb9a222f8bf6d69d5855f8c49d886d5590411f82e86ba2770eb418321",
+  "angled": {
+    "converged": true,
+    "residual_N": 2.9895030498967515e-07,
+    "intersections": 73,
+    "max_gap_mm": 0.4903087359984145,
+    "iterations": 422,
+    "chambers_ml": {},
+    "pressure_Pa": {},
+    "sewing_angle_J": 4.1676042714974605e-07
+  }
+}

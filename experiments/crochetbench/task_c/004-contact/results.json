@@ -1,0 +1,212 @@
+{
+  "22": {
+    "sha256": "3c695d9712050ddfcafd03b8f4bce22b5c9aa4ef4a45c3647294532e492feb3f",
+    "control": {
+      "converged": true,
+      "residual_N": 7.201000013588171e-07,
+      "intersections": 596,
+      "max_gap_mm": 0.3620195619404377,
+      "iterations": 405,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": false,
+      "residual_N": 1.013741312029596e-05,
+      "intersections": 445,
+      "max_gap_mm": 0.4896101437297636,
+      "iterations": 1520,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "98": {
+    "sha256": "bb2c7caa7ff4b921cc2ce809385aecd1afc297970870cebc93f7855a57ab4932",
+    "control": {
+      "converged": true,
+      "residual_N": 1.8480273711757333e-06,
+      "intersections": 0,
+      "max_gap_mm": 0.0,
+      "iterations": 258,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": true,
+      "residual_N": 1.912332828464099e-06,
+      "intersections": 0,
+      "max_gap_mm": 0.0,
+      "iterations": 264,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "121": {
+    "sha256": "d769fac40715f68c7d15c16a64b1382cd250621b414bd5b11d37163c09c7e0d5",
+    "control": {
+      "converged": true,
+      "residual_N": 5.174692316207985e-07,
+      "intersections": 131,
+      "max_gap_mm": 0.6355565295846115,
+      "iterations": 408,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": true,
+      "residual_N": 3.792467763866019e-07,
+      "intersections": 87,
+      "max_gap_mm": 0.6871845900795617,
+      "iterations": 711,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "143": {
+    "sha256": "64917e471b7a89fe7aaf84f32527fe93f716256a011bd459055202fded18194a",
+    "control": {
+      "converged": true,
+      "residual_N": 5.520350909015564e-07,
+      "intersections": 223,
+      "max_gap_mm": 1.4448317193562168,
+      "iterations": 827,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": true,
+      "residual_N": 6.353619782187986e-07,
+      "intersections": 203,
+      "max_gap_mm": 1.5241061478020446,
+      "iterations": 778,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "239": {
+    "sha256": "a7ff87b1a8ffddcdf6c066cf5750f3147e76c92f038d66053d47328b23977c77",
+    "control": {
+      "converged": true,
+      "residual_N": 4.4761953068184635e-07,
+      "intersections": 48,
+      "max_gap_mm": 0.016398483572056546,
+      "iterations": 150,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": false,
+      "residual_N": 0.002205919469339568,
+      "intersections": 24,
+      "max_gap_mm": 0.276905491381245,
+      "iterations": 1520,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "460": {
+    "sha256": "9b25e2884e262aa2b359168ca9825ae9998ebc164214b1f00cd0e40aafaee9c1",
+    "control": {
+      "converged": true,
+      "residual_N": 6.193538940511508e-07,
+      "intersections": 347,
+      "max_gap_mm": 0.5198044599843398,
+      "iterations": 767,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": false,
+      "residual_N": 3.797894263654557e-05,
+      "intersections": 151,
+      "max_gap_mm": 0.5408658942368604,
+      "iterations": 1520,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "464": {
+    "sha256": "1540784c68994eef31c86a8ed291f6b34407cf1278ac6bf9491eb0f5b54045e1",
+    "control": {
+      "converged": true,
+      "residual_N": 6.118890292557827e-07,
+      "intersections": 3935,
+      "max_gap_mm": 1.1830708758707116,
+      "iterations": 1311,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": false,
+      "residual_N": 0.0006022953839115754,
+      "intersections": 2332,
+      "max_gap_mm": 1.395144450157026,
+      "iterations": 1520,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "474": {
+    "sha256": "3e0817b48307bfb49d4882b0f04803444b2a6d5e2c98cd3f78dcb94abaeadf71",
+    "control": {
+      "converged": true,
+      "residual_N": 8.51354748341443e-07,
+      "intersections": 1843,
+      "max_gap_mm": 1.3403578856776297,
+      "iterations": 1494,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": false,
+      "residual_N": 0.00017492315543291286,
+      "intersections": 1139,
+      "max_gap_mm": 1.3511394445223126,
+      "iterations": 1520,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "695": {
+    "sha256": "7b336000a785cc34b0bb69a6dc5bc54203ab907e6e1e181e63a905dd9d132cfb",
+    "control": {
+      "converged": true,
+      "residual_N": 3.410018502554655e-07,
+      "intersections": 126,
+      "max_gap_mm": 0.5661849064311846,
+      "iterations": 557,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": true,
+      "residual_N": 6.525412815473343e-07,
+      "intersections": 125,
+      "max_gap_mm": 0.6578839149809126,
+      "iterations": 748,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  },
+  "730": {
+    "sha256": "83674137703c7799b8a5dfb89735af8288307451c782fb1bcf5224a81c6a8534",
+    "control": {
+      "converged": true,
+      "residual_N": 1.8270342219953357e-06,
+      "intersections": 0,
+      "max_gap_mm": 0.0,
+      "iterations": 1170,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    },
+    "contact": {
+      "converged": true,
+      "residual_N": 1.9815469256370156e-06,
+      "intersections": 0,
+      "max_gap_mm": 0.0,
+      "iterations": 945,
+      "chambers_ml": {},
+      "pressure_Pa": {}
+    }
+  }
+}

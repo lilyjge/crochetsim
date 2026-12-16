@@ -186,3 +186,38 @@ def test_bad_inputs_are_identified_before_automatic_placement():
         align(mesh, x, np.eye(4))
     with pytest.raises(ValueError, match="positions"):
         align(mesh, x[:-1])
+
+
+def test_tacked_groups_move_as_units():
+    source = "".join(
+        f"part {name} joined\nmr 6\nround 6sc\nround 6sc\n"
+        for name in ("a", "b", "c", "d")
+    )
+    source += "sew b[3,1..6] to a[3,6..1]\nsew d[3,1..6] to c[3,6..1]\n"
+    top = compile(source + "sew b[1,1] to d[1,1]")
+    result = simulate(top)
+    d = result.diagnostics
+    assert d.converged
+    assert d.seam_gaps[-1] < 1e-12
+    assert any("Point tack" in w for w in d.warnings)
+    pivot = result.anchors[top.seams[-1].pairs[0][0]]
+    left = result.positions[result.mesh.vertex_parts < 2].mean(axis=0) - pivot
+    right = result.positions[result.mesh.vertex_parts >= 2].mean(axis=0) - pivot
+    assert np.dot(left, right) < 0
+    np.testing.assert_allclose(np.cross(left, right), 0, atol=1e-12)
+    # A second link closes the cycle, so no spring may be eliminated.
+    loop = make_mesh(compile(source + "sew b[1,1] to d[1,1]\nsew a[1,2] to c[1,2]"))
+    groups = []
+    align(loop, result.positions, point_groups=groups)
+    assert not groups
+
+
+def test_doubled_rim_seed_does_not_change_final_constraints():
+    from crochetsim.assembly import closure_edges
+
+    src = "part a joined\nmr 6\npart b joined\nmr 6\nround 6sc\n"
+    src += "sew b[2,1..3] to a[1,1..3]\nsew b[2,6..4] to a[1,1..3]"
+    mesh = make_mesh(compile(src))
+    before = mesh.seam_edges.copy()
+    assert closure_edges(mesh).shape == (3, 4)
+    np.testing.assert_array_equal(simulate(mesh).mesh.seam_edges, before)

@@ -52,3 +52,12 @@ with np.load("body.npz", allow_pickle=False) as body, np.load("pixels.npz", allo
 ## Optional loads
 
 Use `--stuffing body=0.000015` for a 15 mL target fill volume on a cinched body. Repeat for other parts. Use `--contact-distance 0.001` for a 1 mm vertex repulsion threshold. These flags apply to simulate and render. The JSON records cubic metres and metres. See [mechanics](mechanics.md) for the limitations of both penalties.
+
+### Fiberfill in millilitres
+
+```sh
+crochetsim render examples/sewn.crochet --fiberfill body=65 --fiberfill head=95 -o toy.png
+crochetsim workbench examples/sewn.crochet
+```
+
+In the workbench, enter `body=65 head=95` in **Fiberfill (mL)** and click **Run**. Clear the field to remove fill. The headless commands accept one `--fiberfill PART=ML` per chamber. This input specifies free fill volume. The JSON fields `fiberfill_m3`, `fill_volumes_m3` and `fill_pressures_pa` give the target, achieved volume and bulk pressure in SI units. The earlier `--stuffing` flag continues to take cubic metres.

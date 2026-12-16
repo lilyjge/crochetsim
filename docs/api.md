@@ -115,3 +115,20 @@ filled = cs.simulate(result.mesh, initial=result, loads=cs.Loads(stuffing={"body
 ```
 
 The target is in cubic metres. Set `Loads(contact_distance=0.001)` to enable approximate vertex contact at 1 mm. Both loads default to off. See [mechanics](mechanics.md) for the force laws and contact limitations.
+
+### Nonlinear fiberfill
+
+```python
+from pathlib import Path
+import crochetsim as cs
+
+toy = cs.compile(Path("examples/sewn.crochet").read_text())
+empty = cs.simulate(toy)
+load = cs.Loads(fiberfill={"body": 65e-6, "head": 95e-6})
+filled = cs.simulate(empty.mesh, initial=empty, loads=load)
+d = filled.diagnostics
+print(d.fill_volumes, d.fill_pressures, d.energies["fiberfill"])
+print(d.converged, d.max_residual, len(d.intersections))
+```
+
+The Python API uses cubic metres of uncompressed filling. Each key names a cinched piece or a fully sewn round rim. The sample uses 65 and 95 mL. `fill_volumes` includes virtual closures in m³. `result.volumes` continues to report only cinched parts. `fill_pressures` gives the bulk contribution in Pa. The energy in J also includes local compression. Choose either `stuffing` or `fiberfill` per piece. See [chamber assumptions](mechanics.md#fiberfill-chambers).

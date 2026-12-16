@@ -1,0 +1,35 @@
+# Two compartments. Try --fiberfill body=65 --fiberfill head=95
+part body spiral
+mr 6@e99058
+round 6inc@e99058
+round (sc@e99058 inc@e99058)*6
+round (2sc@e99058 inc@e99058)*6
+round 24sc@e99058
+round 24sc@285964
+round 24sc@285964
+round 24sc@285964
+round 24sc@285964
+round 24sc@e99058
+round 24sc@e99058
+round (2sc@e99058 dec@e99058)*6
+round (sc@e99058 dec@e99058)*6
+finish
+
+part head spiral
+mr 6@f2be7d
+round 6inc@f2be7d
+round (sc@f2be7d inc@f2be7d)*6
+round (2sc@f2be7d inc@f2be7d)*6
+round (3sc@f2be7d inc@f2be7d)*6
+round 30sc@f2be7d
+round 30sc@f2be7d
+round 30sc@f2be7d
+round 30sc@f2be7d
+round 30sc@f2be7d
+round 30sc@f2be7d
+round (3sc@f2be7d dec@f2be7d)*6
+round (2sc@f2be7d dec@f2be7d)*6
+round (sc@f2be7d dec@f2be7d)*6
+finish
+
+sew head[14,1..12] to body[13,12..1]

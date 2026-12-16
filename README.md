@@ -22,6 +22,7 @@ For headless work, install with `python -m pip install -e .`. With uv, use `uv v
 ```sh
 crochetsim validate examples/ruffle.crochet
 crochetsim render examples/mixed.crochet -o dish.png
+crochetsim render examples/sewn.crochet --fiberfill body=65 --fiberfill head=95 -o toy.png
 crochetsim simulate examples/sphere.crochet --pressure body=100 --npz shell.npz
 crochetsim render examples/assembly.crochet -o assembly.png --azimuth -48 --elevation 6
 python -m pytest -q
@@ -70,4 +71,4 @@ Check three separate questions before interpreting the output.
 
 ## Research status
 
-The model predicts an equilibrium of an effective elastic shell. Its material defaults are **uncalibrated**. A valid program or a successful solve provides no guarantee of manufacturability. Optional vertex repulsion can miss surface crossings. A bulk fill approximation supports closed pieces. The solver does not resolve individual fibers, yarn friction, sliding, hysteresis or tension history. The renderer uses illustrative yarn paths. The package contains no training, scoring or dataset-generation code.
+The model predicts an equilibrium of an effective elastic shell. Its material defaults are **uncalibrated**. A valid program or a successful solve provides no guarantee of manufacturability. Optional vertex repulsion can miss surface crossings. The [fiberfill approximation](docs/mechanics.md#fiberfill-chambers) supports cinched pieces and fully sewn round rims. Try `body=65 head=95` in the workbench’s Fiberfill (mL) field with [the sewn example](examples/sewn.crochet). The solver does not resolve individual fibers, yarn friction, sliding, hysteresis or tension history. The renderer uses illustrative yarn paths. The package contains no training, scoring or dataset-generation code.

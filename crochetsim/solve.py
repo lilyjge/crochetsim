@@ -8,8 +8,10 @@ from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 from threadpoolctl import threadpool_limits
 
-from .assembly import align
+from .assembly import _join_groups, align, closure_edges
+from .conditioning import AssemblyCoordinates
 from .energy import evaluate
+from .fill import chambers
 from .language import Topology
 from .mesh import Material, Mesh, ModelError, make_mesh
 
@@ -25,6 +27,7 @@ class Loads:
     pressure: dict[str, float] = field(default_factory=dict)
     stuffing: dict[str, float] = field(default_factory=dict)
     contact_distance: float = 0.0
+    fiberfill: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -43,6 +46,8 @@ class Diagnostics:
     area_ratio: np.ndarray
     intersections: np.ndarray
     warnings: tuple[str, ...]
+    fill_volumes: dict[str, float] = field(default_factory=dict)
+    fill_pressures: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -104,15 +109,37 @@ def _penalties(mesh, x, grad, loads, factor):
 
 
 def _minimize(
-    mesh, x, free, pressure, forces, seam_k, iters, tol, loads=None, factor=1.0
+    mesh,
+    x,
+    free,
+    pressure,
+    forces,
+    seam_k,
+    iters,
+    tol,
+    loads=None,
+    factor=1.0,
+    fillers=(),
 ):
     """Scale lengths and energy so the tolerances have no hidden dependence on gauge."""
     mat = mesh.material
     w = mat.width
     scale = max(mat.course_stiffness, mat.wale_stiffness) * w * w
 
+    if not np.any(free):
+        return 0, "All vertices prescribed"
+    coords = (
+        AssemblyCoordinates(mesh, free, seam_k)
+        if seam_k and len(mesh.seam_edges)
+        else None
+    )
+    origin = x[free].copy() if coords else None
+
     def objective(y):
-        x[free] = y.reshape(-1, 3) * w
+        if coords:
+            x[free] = origin + w * coords.displacement(y.reshape(-1, 3))
+        else:
+            x[free] = y.reshape(-1, 3) * w
         energies, grad, _, _ = evaluate(
             x,
             mesh.faces,
@@ -129,11 +156,14 @@ def _minimize(
         total = energies.sum()
         if loads is not None and (loads.stuffing or loads.contact_distance):
             total += sum(_penalties(mesh, x, grad, loads, factor))
-        return total / scale, grad[free].ravel() * (w / scale)
+        for chamber in fillers:
+            total += chamber.apply(x, grad, factor)
+        g = grad[free]
+        if coords:
+            g = coords.gradient(g)
+        return total / scale, g.ravel() * (w / scale)
 
-    if not np.any(free):
-        return 0, "All vertices prescribed"
-    initial = x[free].ravel() / w
+    initial = np.zeros(origin.size) if coords else x[free].ravel() / w
     opt = minimize(
         objective,
         initial,
@@ -142,12 +172,15 @@ def _minimize(
         options={
             "maxiter": iters,
             "ftol": 1e-15,
-            "gtol": tol * w / scale,
-            "maxcor": 12,
+            "gtol": tol * w / scale * (0.25 if coords else 1.0),
+            "maxcor": 24 if coords else 12,
             "maxls": 32,
         },
     )
-    x[free] = opt.x.reshape(-1, 3) * w
+    if coords:
+        x[free] = origin + w * coords.displacement(opt.x.reshape(-1, 3))
+    else:
+        x[free] = opt.x.reshape(-1, 3) * w
     return opt.nit, str(opt.message)
 
 
@@ -426,6 +459,19 @@ def simulate(
     mat = mesh.material
     loads = loads or Loads()
     free, delta, forces, pressure = _loads(mesh, loads)
+    if loads.stuffing.keys() & loads.fiberfill.keys():
+        raise ModelError("Use one stuffing model per part")
+    fillers = chambers(mesh, loads.fiberfill)
+    # Point links allow free rotation. With no external references, choose
+    # their orientation again once the connected pieces have relaxed.
+    groups = (
+        []
+        if free.all()
+        and not poses
+        and not np.any(forces)
+        and not loads.contact_distance
+        else None
+    )
     checked = pressure.copy()
     for pi, part in enumerate(mesh.topology.parts):
         if part.name in loads.stuffing:
@@ -454,7 +500,23 @@ def simulate(
                     max_iterations,
                     tolerance,
                 )
-                x, messages = align(mesh, x, poses)
+                # Fold springs close the two layers before we fit the resulting
+                # edge to another piece. User seams still ramp in the joint solve.
+                folds = closure_edges(mesh)
+                if len(folds):
+                    folded = replace(mesh, seam_edges=folds)
+                    parts = np.unique(mesh.vertex_parts[folded.seam_edges])
+                    _minimize(
+                        folded,
+                        x,
+                        np.isin(mesh.vertex_parts, parts),
+                        np.zeros_like(pressure),
+                        np.zeros_like(x),
+                        mat.seam_stiffness,
+                        min(max_iterations, 400),
+                        tolerance,
+                    )
+                x, messages = align(mesh, x, poses, point_groups=groups)
                 warnings.extend(messages)
         else:
             if poses:
@@ -469,6 +531,10 @@ def simulate(
             if x.shape != (mesh.n_vertices, 3) or not np.isfinite(x).all():
                 raise ModelError("Warm start needs finite positions for every vertex")
         timings["initialization"] = perf_counter() - t
+        for chamber in fillers:
+            chamber.measure(x, check=True)
+            if len(chamber.rim):
+                warnings.append(f"{chamber.name}: virtual closure across sewn rim")
         ref = x.copy()
         t = perf_counter()
         if np.any(checked):
@@ -478,6 +544,7 @@ def simulate(
             (0.1, 0.4, 1.0)
             if (
                 len(mesh.seam_edges)
+                or fillers
                 or loads.contact_distance
                 or np.any(checked)
                 or np.any(delta)
@@ -486,12 +553,23 @@ def simulate(
             else (1.0,)
         )
         rng = np.random.default_rng(seed)
+        joint = mesh
+        if groups:
+            # A free assembly connected by exactly one point can always align
+            # that pair with zero force. Eliminate those springs while solving.
+            tacks = {(a, b) for _, _, a, b in groups}
+            keep = np.ones(len(mesh.seam_edges), dtype=bool)
+            pairs = (pair for seam in mesh.topology.seams for pair in seam.pairs)
+            for j, pair in enumerate(pairs):
+                if pair in tacks:
+                    keep[j] = False
+            joint = replace(mesh, seam_edges=mesh.seam_edges[keep])
         for factor in factors:
             if np.any(delta) or np.any(forces):
                 _seed_buckling(mesh, x, free, delta, forces, rng)
             x[~free] = ref[~free] + factor * delta[~free]
             steps, message = _minimize(
-                mesh,
+                joint,
                 x,
                 free,
                 pressure * factor,
@@ -501,10 +579,16 @@ def simulate(
                 tolerance if factor == 1 else tolerance * 5,
                 loads,
                 factor,
+                fillers,
             )
             cumulative += steps
+            if groups and factor == 1.0:
+                for group in groups:
+                    _join_groups(mesh, x, *group)
             if not np.isfinite(x).all():
                 raise ModelError("Numerical failure, non-finite vertex coordinates")
+            for chamber in fillers:
+                chamber.measure(x, check=True)
             if np.any(checked) and factor != 1.0:
                 check = perf_counter()
                 _check_pressure(mesh, x, checked, intersections(x, mesh.faces))
@@ -528,6 +612,7 @@ def simulate(
         mesh.rest_angles,
     )
     fill, contact = _penalties(mesh, x, g, loads, 1.0)
+    fiber_energy = sum(c.apply(x, g, 1.0) for c in fillers)
     residual = float(np.abs(g[free]).max(initial=0.0))
     unbalanced = -g
     unbalanced[~free] = 0.0
@@ -548,6 +633,7 @@ def simulate(
         residual <= tolerance
         and area_ratio.min() > 1e-8
         and np.all(np.isfinite(energies))
+        and np.isfinite(fiber_energy + fill + contact)
     )
     if not converged:
         warnings.append("Equilibrium tolerance or mesh quality check failed")
@@ -557,6 +643,11 @@ def simulate(
             map(float, energies),
         )
     )
+    if fillers:
+        terms["fiberfill"] = fiber_energy
+        for chamber in fillers:
+            if np.any(area_ratio[mesh.face_parts == chamber.index] < 0.25):
+                raise ModelError(f"{chamber.name}: collapsed fiberfill surface")
     if loads.stuffing:
         terms["stuffing"] = float(fill)
     if loads.contact_distance:
@@ -577,5 +668,9 @@ def simulate(
         hits,
         tuple(warnings),
     )
+    for chamber in fillers:
+        volume, _ = chamber.measure(x)
+        d.fill_volumes[chamber.name] = volume
+        d.fill_pressures[chamber.name] = chamber.pressure(volume)
     timings["total"] = perf_counter() - start
     return Result(mesh, x, d, timings, seed)

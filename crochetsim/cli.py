@@ -43,6 +43,13 @@ def _arguments(argv):
             help="target fill volume in cubic metres",
         )
         cmd.add_argument(
+            "--fiberfill",
+            action="append",
+            default=[],
+            metavar="PART=ML",
+            help="uncompressed fiberfill volume in millilitres per closed or fully sewn part",
+        )
+        cmd.add_argument(
             "--contact-distance",
             type=float,
             default=0.0,
@@ -73,7 +80,7 @@ def _pressure(items, option="--pressure PART=PA"):
     for item in items:
         part, _, value = item.partition("=")
         if not part or not value or part in pressures:
-            raise ValueError(f"Expected one {option} per cinched piece")
+            raise ValueError(f"Expected one {option} per piece")
         pressures[part] = float(value)
     return pressures
 
@@ -92,6 +99,10 @@ def _simulate(args, topology, source, report):
     loads = Loads(
         pressure=_pressure(args.pressure),
         stuffing=_pressure(args.stuffing, "--stuffing PART=M3"),
+        fiberfill={
+            name: ml * 1e-6
+            for name, ml in _pressure(args.fiberfill, "--fiberfill PART=ML").items()
+        },
         contact_distance=args.contact_distance,
     )
     result = simulate(
@@ -102,6 +113,9 @@ def _simulate(args, topology, source, report):
         seed=result.seed,
         pressure_pa=loads.pressure,
         stuffing_m3=loads.stuffing,
+        fiberfill_m3=loads.fiberfill,
+        fill_volumes_m3=d.fill_volumes,
+        fill_pressures_pa=d.fill_pressures,
         contact_distance_m=loads.contact_distance,
         converged=d.converged,
         message=d.message,

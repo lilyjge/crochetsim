@@ -87,6 +87,11 @@ def _place(mesh, xyz, part, name, pairs, warnings):
     child_faces = mesh.faces[np.isin(mesh.faces, source).any(axis=1)]
     neighbors = np.setdiff1d(child_faces, source)
     bulk = xyz[neighbors].mean(axis=0) - origin if neighbors.size else np.zeros(3)
+    # A folded lip can curl back over the tube. Its local tangent then points
+    # into the support even when the rest of the child lies on the other side.
+    child_part = mesh.topology.parts[mesh.vertex_parts[source[0, 0]]]
+    if child_part.courses[-1].kind == "fold":
+        bulk = xyz[part].mean(axis=0) - origin
     faces = mesh.faces[np.isin(mesh.faces, target).any(axis=1)]
     p, q, r = xyz[faces].transpose(1, 0, 2)
     normals = np.cross(q - p, r - p)
@@ -132,7 +137,62 @@ def _place(mesh, xyz, part, name, pairs, warnings):
     xyz[part] = (xyz[part] - origin) @ rotation.T + destination
 
 
-def align(mesh, x, poses=None):
+def _point_bridges(topo, by_child, poses):
+    """Separate single tacks between otherwise independent sewn groups."""
+    neighbors = {part.name: set() for part in topo.parts}
+    links = {}
+    for name, pairs in by_child.items():
+        for a, b in pairs:
+            other = topo.stitches[b].part
+            neighbors[name].add(other)
+            neighbors[other].add(name)
+            links.setdefault(tuple(sorted((name, other))), []).append((a, b))
+
+    def component(root, skip):
+        seen = {root}
+        todo = [root]
+        while todo:
+            here = todo.pop()
+            for other in neighbors[here]:
+                if other not in seen and (here, other) != (root, skip):
+                    seen.add(other)
+                    todo.append(other)
+        return seen
+
+    bridges = []
+    for (first, second), pairs in links.items():
+        if len(pairs) != 1 or min(len(neighbors[first]), len(neighbors[second])) < 2:
+            continue
+        a, b = pairs[0]
+        source, target = topo.stitches[a].part, topo.stitches[b].part
+        moving = component(source, target)
+        if target in moving or moving.intersection(poses):
+            continue
+        fixed = component(target, source)
+        by_child[source].remove((a, b))
+        bridges.append((moving, fixed, a, b))
+    return bridges
+
+
+def _join_groups(mesh, xyz, moving, fixed, a, b):
+    source, target = xyz[mesh.top_edges[[a, b]]].mean(axis=1)
+    masks = [np.isin(mesh.vertex_parts, list(group)) for group in (moving, fixed)]
+    left = xyz[masks[0]].mean(axis=0) - source
+    right = target - xyz[masks[1]].mean(axis=0)
+    rotation = np.eye(3)
+    if min(np.linalg.norm(left), np.linalg.norm(right)) > 1e-12:
+        # Shortest arc puts the two centers on opposite sides of the tack.
+        u, v = left / np.linalg.norm(left), right / np.linalg.norm(right)
+        axis = np.cross(u, v)
+        if np.linalg.norm(axis) < 1e-10:
+            axis = _frame(u, u)[0][:, 1]
+        r, _ = _frame(u, axis)
+        q, _ = _frame(v, axis)
+        rotation = q @ r.T
+    xyz[masks[0]] = (xyz[masks[0]] - source) @ rotation.T + target
+
+
+def align(mesh, x, poses=None, *, point_groups=None):
     """Return a copy of the aligned positions and a tuple of diagnostic strings.
 
     Each optional pose maps a named piece's independent positions to world
@@ -164,10 +224,11 @@ def align(mesh, x, poses=None):
                 by_child.setdefault(name, []).append((child, parent))
 
     warnings = []
+    bridges = _point_bridges(topo, by_child, poses)
     pending = {
         name: by_child[name]
         for name in indices
-        if name in by_child and name not in poses
+        if by_child.get(name) and name not in poses
     }
     while pending:
         for name, pairs in pending.items():
@@ -204,4 +265,49 @@ def align(mesh, x, poses=None):
                 f"{name}: cyclic seam dependencies, deferred remaining ties to joint solve"
             )
         del pending[name]
+    for moving, fixed, a, b in bridges:
+        group = (
+            sorted(indices[n] for n in moving),
+            sorted(indices[n] for n in fixed),
+            a,
+            b,
+        )
+        _join_groups(mesh, xyz, *group)
+        if point_groups is not None:
+            point_groups.append(group)
+        warnings.append(
+            "Point tack between assemblies leaves rotation underconstrained"
+        )
     return xyz, tuple(warnings)
+
+
+def closure_edges(mesh):
+    """Pair doubled rim anchors before fitting a flattened tube to its support."""
+    topo = mesh.topology
+    count = sum(len(s.pairs) for s in topo.seams)
+    folds = mesh.seam_edges[count:]
+    by_parent = {}
+    for seam in topo.seams:
+        for a, b in seam.pairs:
+            st = topo.stitches[a]
+            if st.part != topo.stitches[b].part:
+                by_parent.setdefault((st.part, st.course, b), []).append(a)
+    closures = []
+    for part in topo.parts:
+        row = part.courses[-1]
+        if part.mode == "flat" or row.kind == "fold" or part.cinched:
+            continue
+        pairs = [
+            ids
+            for (name, index, _), ids in by_parent.items()
+            if name == part.name and index == row.index
+        ]
+        if (
+            pairs
+            and all(len(pair) == 2 for pair in pairs)
+            and sorted(i for pair in pairs for i in pair) == list(row.ids)
+        ):
+            closures.extend(pairs)
+    if not closures:
+        return folds
+    return np.vstack((folds, mesh.top_edges[closures].reshape(-1, 4)))

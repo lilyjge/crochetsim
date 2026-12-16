@@ -114,3 +114,18 @@ def test_bad_edit_removes_stale_result_and_shows_source_error(window):
     assert window.editor.textCursor().blockNumber() == 2
     assert window.result is None
     assert window.run_button.isEnabled()
+
+
+def test_fill_input_and_report(window):
+    from pathlib import Path
+
+    window.editor.setPlainText(
+        (Path(__file__).parents[1] / "examples/sewn.crochet").read_text()
+    )
+    window.fill.setText("body=65, head=95")
+    window.run()
+    _wait(lambda: window.worker is None)
+    assert "bulk pressure" in window.report.toPlainText()
+    assert set(window.result.diagnostics.fill_volumes) == {"head", "body"}
+    window.fill.clear()
+    assert window.result is None

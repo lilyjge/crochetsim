@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
@@ -25,7 +26,7 @@ from PySide6.QtWidgets import (
 from .language import PatternError, compile
 from .mesh import Material
 from .rendering import Camera, build_scene, render_scene
-from .solve import simulate
+from .solve import Loads, simulate
 
 SAMPLE = """part bowl spiral
 mr 6
@@ -50,14 +51,25 @@ LEGENDS = {
 class _Solve(QThread):
     """Do not block the editor's event loop during initialization or solving."""
 
-    def __init__(self, source, material):
+    def __init__(self, source, material, fill=""):
         super().__init__()
         self.source = source
         self.material = material
+        self.fill = fill
 
     def run(self):
         try:
-            self.outcome = simulate(compile(self.source), material=self.material)
+            volumes = {}
+            for entry in self.fill.replace(",", " ").split():
+                name, _, ml = entry.partition("=")
+                if not name or not ml or name in volumes:
+                    raise ValueError("Enter each part once, e.g. body=65 head=95")
+                volumes[name] = float(ml) * 1e-6
+            self.outcome = simulate(
+                compile(self.source),
+                material=self.material,
+                loads=Loads(fiberfill=volumes),
+            )
         except Exception as error:  # noqa: BLE001 - return all worker errors to the UI
             self.outcome = error
 
@@ -197,6 +209,13 @@ class Workbench(QWidget):
         self.pitch = control("Stitch width (mm)", material.width * 1000, 0.25, 0.01)
         self.height_mm = control("Row height (mm)", material.height * 1000, 0.25, 0.01)
         self.bending = control("Bending (µN·m)", material.bending * 1e6, 5, 0)
+        self.fill = QLineEdit()
+        self.fill.setPlaceholderText("body=65 head=95")
+        self.fill.setToolTip(
+            "Free fiber volume in mL per cinched or fully sewn part. Leave empty to disable."
+        )
+        self.fill.textChanged.connect(self._invalidate)
+        form.addRow("Fiberfill (mL)", self.fill)
         self.run_button = QPushButton("Run")
         self.run_button.setShortcut("Ctrl+Return")
         self.run_button.clicked.connect(self.run)
@@ -268,7 +287,7 @@ class Workbench(QWidget):
         )
         self.view.setText("Solving…")
         self.inputs.setEnabled(False)
-        self.worker = _Solve(self.editor.toPlainText(), material)
+        self.worker = _Solve(self.editor.toPlainText(), material, self.fill.text())
         self.worker.finished.connect(self._complete)
         self.worker.start()
 
@@ -301,6 +320,10 @@ class Workbench(QWidget):
                     (
                         f"Stretch {d.energies['stretch']:.3g} J · bend {d.energies['bend']:.3g} J · "
                         f"max seam gap {d.seam_gaps.max(initial=0) * 1000:.3g} mm"
+                    ),
+                    *(
+                        f"{key} · {vol * 1e6:.2f} mL · bulk pressure {d.fill_pressures[key]:.2f} Pa"
+                        for key, vol in d.fill_volumes.items()
                     ),
                     *d.warnings,
                 ]
